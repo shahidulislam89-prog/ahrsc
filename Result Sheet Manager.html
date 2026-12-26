@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>রেজাল্ট শিট ব্যবস্থাপনা</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230F3D2E'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='%23B8892B' font-family='Georgia,serif' font-weight='bold'%3E%E0%A6%B0%E0%A6%BF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF8F1;
+    --app-bg:#EFEADC;
+    --ink:#1E2A22;
+    --ink-soft:#4B5A50;
+    --primary:#0F3D2E;
+    --primary-light:#17573F;
+    --gold:#B8892B;
+    --gold-soft:#E8D9B5;
+    --maroon:#7A2E2E;
+    --line:#D8CFB8;
+    --radius:10px;
+    --shadow:0 4px 16px rgba(15,61,46,0.08);
+  }
+  *{box-sizing:border-box;}
+  @page{ size: A4; margin: 10mm; }
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Hind Siliguri',sans-serif;
+    background:var(--app-bg);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:'Tiro Bangla',serif;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select{font-family:inherit;}
+
+  /* ---------- App chrome ---------- */
+  .topbar{
+    background:linear-gradient(135deg,var(--primary) 0%,var(--primary-light) 100%);
+    color:var(--paper);
+    padding:22px 28px 18px;
+    position:relative;
+    overflow:hidden;
+  }
+  .topbar::after{
+    content:"";
+    position:absolute;
+    right:-40px; top:-60px;
+    width:180px; height:180px;
+    border:2px solid rgba(232,217,181,0.25);
+    border-radius:50%;
+  }
+  .topbar::before{
+    content:"";
+    position:absolute;
+    right:20px; top:-20px;
+    width:120px; height:120px;
+    border:2px dashed rgba(232,217,181,0.2);
+    border-radius:50%;
+  }
+  .topbar h1{
+    margin:0;
+    font-size:26px;
+    letter-spacing:0.3px;
+  }
+  .topbar .sub{
+    font-size:13px;
+    opacity:0.85;
+    margin-top:4px;
+  }
+  .brand-edit{
+    display:inline-flex;
+    gap:8px;
+    align-items:center;
+    margin-top:10px;
+    flex-wrap:wrap;
+  }
+  .brand-edit input{
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(232,217,181,0.4);
+    color:var(--paper);
+    padding:6px 10px;
+    border-radius:6px;
+    font-size:13px;
+  }
+  .brand-edit input::placeholder{color:rgba(251,248,241,0.6);}
+  .brand-row{display:flex;align-items:center;gap:14px;}
+  .topbar-logo{
+    width:52px;height:52px;border-radius:10px;object-fit:cover;
+    border:2px solid rgba(232,217,181,0.5);background:rgba(255,255,255,0.1);
+    flex-shrink:0;
+  }
+
+  .tabs{
+    display:flex;
+    gap:4px;
+    background:var(--primary);
+    padding:0 24px;
+    position:sticky; top:0; z-index:20;
+  }
+  .tab-btn{
+    background:transparent;
+    border:none;
+    color:rgba(251,248,241,0.65);
+    padding:12px 18px;
+    font-size:14.5px;
+    font-weight:600;
+    border-bottom:3px solid transparent;
+    transition:all .15s;
+  }
+  .tab-btn.active{
+    color:var(--paper);
+    border-bottom-color:var(--gold);
+  }
+  .tab-btn:hover{color:var(--paper);}
+
+  .container{max-width:980px;margin:0 auto;padding:24px 20px 60px;}
+
+  .dashboard-stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;
+  }
+  @media(max-width:700px){ .dashboard-stats{grid-template-columns:repeat(2,1fr);} }
+  .stat-card{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .stat-card::before{
+    content:"";position:absolute;top:0;left:0;width:4px;height:100%;background:var(--primary);
+  }
+  .stat-card.accent-gold::before{background:var(--gold);}
+  .stat-card.accent-maroon::before{background:var(--maroon);}
+  .stat-card .stat-label{font-size:12px;color:var(--ink-soft);font-weight:600;margin-bottom:4px;}
+  .stat-card .stat-value{font-family:'Tiro Bangla',serif;font-size:26px;color:var(--primary);font-weight:700;}
+  .stat-card.accent-gold .stat-value{color:#96701f;}
+  .stat-card.accent-maroon .stat-value{color:var(--maroon);}
+  .panel{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:24px;
+    margin-bottom:20px;
+  }
+  .panel h2{
+    margin:0 0 4px;
+    font-size:21px;
+    color:var(--primary);
+  }
+  .panel .hint{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:18px;
+  }
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  @media(max-width:700px){ .grid2,.grid4{grid-template-columns:1fr;} }
+
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  input[type=text],input[type=number],select{
+    width:100%;
+    padding:9px 11px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    background:#fff;
+    font-size:14.5px;
+    color:var(--ink);
+  }
+  input:focus,select:focus{outline:2px solid var(--gold-soft);border-color:var(--gold);}
+  input:disabled,input[readonly]{background:#eee;color:#888;cursor:not-allowed;}
+  .field{margin-bottom:14px;}
+
+  table{width:100%;border-collapse:collapse;}
+  .subj-table th{
+    text-align:left;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    padding:6px 8px;
+    border-bottom:2px solid var(--line);
+  }
+  .subj-table td{
+    padding:6px 8px;
+    border-bottom:1px solid var(--line);
+  }
+  .subj-table input{padding:7px 9px;font-size:14px;}
+  .subj-table td.fourth-cell{text-align:center;}
+  .subj-table .subj-fourth{width:18px;height:18px;cursor:pointer;}
+  .subj-table .subj-name-custom{margin-top:6px;}
+  .fourth-tag{
+    display:inline-block;font-size:10px;font-weight:700;color:var(--maroon);
+    border:1px solid var(--maroon);border-radius:10px;padding:0 6px;margin-left:6px;vertical-align:middle;
+  }
+  .marks-table td.fail-mark, .tabulation-table td.fail-mark{
+    text-decoration:underline;text-decoration-color:var(--maroon);text-decoration-thickness:1.5px;
+    text-underline-offset:2px;color:var(--maroon);font-weight:700;
+  }
+  .icon-btn{
+    background:none;border:none;color:var(--maroon);
+    font-size:18px;line-height:1;padding:4px 8px;border-radius:6px;
+  }
+  .icon-btn:hover{background:#f3e2e2;}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--primary);
+    color:var(--paper);
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    font-size:14.5px;
+    font-weight:600;
+    transition:background .15s;
+  }
+  .btn:hover{background:var(--primary-light);}
+  .btn.gold{background:var(--gold);color:#fff;}
+  .btn.gold:hover{background:#a67a24;}
+  .btn.outline{
+    background:transparent;color:var(--primary);
+    border:1.5px solid var(--primary);
+  }
+  .btn.outline:hover{background:#eef4f1;}
+  .btn.danger{background:var(--maroon);color:#fff;}
+  .btn.danger:hover{background:#5f2222;}
+  .btn.small{padding:6px 12px;font-size:13px;}
+  .btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+  .row-actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;}
+
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+    background:var(--primary);color:var(--paper);
+    padding:10px 20px;border-radius:8px;font-size:14px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.2);
+    z-index:200; opacity:0; transition:opacity .25s;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1;}
+
+  .filter-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:18px;}
+  .filter-bar .field{margin-bottom:0;min-width:140px;flex:1;}
+  .filter-bar .search{flex:2;min-width:180px;}
+
+  .student-table{width:100%;border-collapse:collapse;font-size:14px;}
+  .student-table th{
+    background:var(--primary);color:var(--paper);
+    text-align:left;padding:10px 12px;font-size:13px;
+  }
+  .student-table th:first-child{border-top-left-radius:8px;}
+  .student-table th:last-child{border-top-right-radius:8px;}
+  .student-table td{padding:9px 12px;border-bottom:1px solid var(--line);}
+  .student-table tr:hover td{background:#f6f2e6;}
+  .badge{
+    display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700;
+  }
+  .badge.pass{background:#e3f1ea;color:var(--primary);}
+  .badge.fail{background:#f6e4e4;color:var(--maroon);}
+
+  .empty-state{
+    text-align:center;padding:40px 20px;color:var(--ink-soft);
+  }
+  .empty-state .glyph{font-size:38px;margin-bottom:8px;}
+
+  .footer-note{
+    text-align:center;font-size:12.5px;color:var(--ink-soft);margin-top:6px;
+  }
+
+  /* ---------- Print / result card ---------- */
+  #printArea{position:fixed;left:-99999px;top:0;}
+  .tab-fit-outer{width:281mm;height:194mm;overflow:hidden;position:relative;margin:0 auto;background:#fff;}
+  .tab-fit-inner{position:absolute;top:0;left:0;transform-origin:top left;}
+  .result-card{
+    width:190mm;
+    min-height:277mm;
+    max-width:190mm;
+    margin:0 auto 10mm;
+    background:#fff;
+    padding:12mm 14mm 8mm;
+    position:relative;
+    overflow:hidden;
+    border:2px solid var(--primary);
+    outline:1px solid var(--gold);
+    outline-offset:-6px;
+    font-family:'Hind Siliguri',sans-serif;
+    color:#1a1a1a;
+    display:flex;
+    flex-direction:column;
+  }
+  .watermark{
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    width:120mm; height:120mm;
+    opacity:0.28;
+    z-index:-1;
+    display:flex;align-items:center;justify-content:center;
+    pointer-events:none;
+  }
+  .watermark img{width:100%;height:100%;object-fit:contain;}
+  .watermark-fallback{
+    width:100%;height:100%;border-radius:50%;
+    border:8px solid var(--primary);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Tiro Bangla',serif;font-weight:700;
+    font-size:90px;color:var(--primary);
+  }
+  .seal{
+    position:absolute; top:14mm; right:14mm;
+    width:70px;height:70px;border-radius:50%;
+    border:2.5px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    transform:rotate(-12deg);
+    opacity:0.85;
+  }
+  .seal::before{
+    content:"";position:absolute;inset:6px;border:1px dashed var(--gold);border-radius:50%;
+  }
+  .seal span{
+    font-family:'Tiro Bangla',serif;font-size:11px;color:var(--gold);
+    text-align:center;line-height:1.2;font-weight:700;
+  }
+  .card-header{text-align:center;border-bottom:2px solid var(--primary);padding-bottom:10px;margin-bottom:14px;}
+  .card-header h2{margin:0;color:var(--primary);font-size:22px;}
+  .card-header .addr{font-size:12.5px;color:#555;margin-top:2px;}
+  .card-header .estd{font-size:11.5px;color:var(--gold);font-weight:700;margin-top:2px;}
+  .card-header .exam{font-size:13.5px;margin-top:6px;font-weight:600;color:var(--maroon);}
+  .card-header .title-strip{
+    display:inline-block;margin-top:8px;padding:3px 18px;
+    border:1px solid var(--gold);border-radius:20px;font-size:12.5px;letter-spacing:1px;color:var(--primary);
+  }
+  .info-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;
+    font-size:13.5px;margin-bottom:14px;
+  }
+  .info-grid div span.k{color:#666;margin-right:6px;}
+  .info-grid div span.v{font-weight:700;}
+  .marks-table{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:10px;}
+  .marks-table th{background:var(--primary);color:#fff;padding:4px 3px;text-align:center;font-size:9.5px;line-height:1.2;}
+  .marks-table td{padding:4px 3px;text-align:center;border-bottom:1px solid #ddd;}
+  .marks-table td.subname{text-align:left;font-weight:600;}
+  .marks-table tr:nth-child(even) td{background:#faf8f2;}
+  .summary-strip{
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    background:#f5f0e2;border:1px solid var(--gold-soft);border-radius:8px;
+    padding:10px 16px;margin:12px 0 22px;font-size:13.5px;
+  }
+  .summary-strip .item{text-align:center;flex:1;min-width:100px;}
+  .summary-strip .item .lbl{font-size:11px;color:#666;display:block;}
+  .summary-strip .item .val{font-size:16px;font-weight:700;color:var(--primary);font-family:'Tiro Bangla',serif;}
+  .summary-strip .item .val.fail{color:var(--maroon);}
+  .sign-row{display:flex;justify-content:space-between;margin-top:auto;padding-top:40px;}
+  .sign-block{text-align:center;font-size:12.5px;width:30%;}
+  .sign-line{border-top:1px solid #333;margin-bottom:5px;}
+  .card-logo{
+    position:absolute; top:14mm; left:14mm;
+    width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);
+  }
+
+  /* ---------- logo upload / color pickers ---------- */
+  .logo-upload-row{display:flex;align-items:center;gap:14px;}
+  .logo-preview{
+    width:64px;height:64px;border-radius:10px;object-fit:cover;
+    border:1.5px dashed var(--line);background:#f4f0e4;flex-shrink:0;
+  }
+  .logo-preview.placeholder{display:flex;align-items:center;justify-content:center;color:var(--ink-soft);font-size:11px;text-align:center;}
+  .color-field{display:flex;align-items:center;gap:10px;}
+  .color-field input[type=color]{
+    width:44px;height:36px;padding:2px;border:1px solid var(--line);border-radius:7px;background:#fff;
+  }
+  .color-field span{font-size:13px;color:var(--ink-soft);}
+
+  .grade-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  .grade-table th{text-align:left;font-size:12px;color:var(--ink-soft);padding:6px 8px;border-bottom:2px solid var(--line);}
+  .grade-table td{padding:5px 8px;border-bottom:1px solid var(--line);}
+  .grade-table input{padding:6px 8px;font-size:13.5px;}
+
+  /* ---------- Class/section tabular list print ---------- */
+  .list-print-page{
+    width:190mm;
+    min-height:277mm;
+    margin:0 auto;
+    background:#fff;
+    padding:12mm 14mm;
+    font-family:'Hind Siliguri',sans-serif;
+    color:#1a1a1a;
+  }
+  .list-header{display:flex;align-items:center;justify-content:center;gap:14px;border-bottom:2px solid var(--primary);padding-bottom:10px;margin-bottom:6px;text-align:center;}
+  .list-logo{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex-shrink:0;}
+  .list-header h2{margin:0;color:var(--primary);font-size:20px;}
+  .list-header .addr{font-size:12px;color:#555;margin-top:2px;}
+  .list-header .estd{font-size:11px;color:var(--gold);font-weight:700;margin-top:2px;}
+  .list-header .exam{font-size:12.5px;margin-top:3px;font-weight:600;color:var(--maroon);}
+  .list-title{
+    text-align:center;font-size:14px;font-weight:700;color:var(--primary);
+    margin:8px 0 12px;padding:5px;border:1px solid var(--gold-soft);border-radius:6px;background:#faf7ee;
+  }
+  .list-print-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .list-print-table thead{display:table-header-group;}
+  .list-print-table th{background:var(--primary);color:#fff;padding:6px 6px;text-align:center;font-size:11.5px;}
+  .list-print-table td{padding:5px 6px;text-align:center;border-bottom:1px solid #ddd;}
+  .list-print-table td.lname{text-align:left;font-weight:600;}
+  .list-print-table tr{page-break-inside:avoid;}
+  .list-print-table tr:nth-child(even) td{background:#faf8f2;}
+
+  .tabulation-page{width:277mm;min-height:auto;}
+  .tabulation-page .list-header{justify-content:flex-start;}
+  .tabulation-page .list-header .th-info{flex:1;text-align:center;}
+  .tabulation-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .tabulation-table th, .tabulation-table td{border:1px solid #bbb;padding:4px 3px;text-align:center;}
+  .tabulation-table thead th{background:var(--primary);color:#fff;font-size:12.5px;}
+  .tabulation-table td.lname{text-align:left;font-weight:600;white-space:nowrap;}
+  .tabulation-table tr:nth-child(even) td{background:#faf8f2;}
+  .tabulation-legend{font-size:12px;color:#444;margin-top:6px;line-height:1.5;border-top:1px dashed var(--gold-soft);padding-top:4px;}
+  .tabulation-legend b{color:var(--primary);}
+
+  @media print{
+    body *{visibility:hidden;}
+    #printArea, #printArea *{visibility:visible;}
+    #printArea{display:block;position:absolute;left:0;top:0;width:100%;}
+    .result-card{border:2px solid var(--primary); box-shadow:none; page-break-after:always;}
+    .result-card:last-child{page-break-after:auto;}
+    .list-print-page{padding:12mm 14mm;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand-row">
+    <img id="topbarLogo" class="topbar-logo" style="display:none;" alt="লোগো">
+    <div>
+      <h1 id="brandTitle" class="display">শিক্ষা প্রতিষ্ঠান</h1>
+      <div id="brandEstd" class="sub" style="display:none;"></div>
+      <div class="sub">রেজাল্ট শিট তৈরি ও ব্যবস্থাপনা সিস্টেম</div>
+    </div>
+  </div>
+  <div class="brand-edit">
+    <input id="settingsNameQuick" type="text" placeholder="প্রতিষ্ঠানের নাম" style="width:220px">
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="add">➕ শিক্ষার্থী যোগ করুন</button>
+  <button class="tab-btn" data-tab="list">📋 তালিকা ও প্রিন্ট</button>
+  <button class="tab-btn" data-tab="settings">⚙️ সেটিংস</button>
+</div>
+
+<div class="container">
+
+  <!-- ================= ADD/EDIT TAB ================= -->
+  <div class="tab-panel" id="tab-add">
+    <div class="panel">
+      <h2 id="formTitle">নতুন শিক্ষার্থীর তথ্য</h2>
+      <div class="hint">শিক্ষার্থীর প্রাথমিক তথ্য ও বিষয়ভিত্তিক নম্বর দিন। সংরক্ষণ করলে তা স্বয়ংক্রিয়ভাবে জমা থাকবে।</div>
+
+      <div class="grid4">
+        <div class="field">
+          <label>শিক্ষার্থীর নাম *</label>
+          <input type="text" id="f_name" placeholder="e.g. Rahim Uddin">
+        </div>
+        <div class="field">
+          <label>রোল নম্বর *</label>
+          <input type="text" id="f_roll" placeholder="e.g. 05">
+        </div>
+        <div class="field">
+          <label>শ্রেণি *</label>
+          <select id="f_class">
+            <option value="">-- Select --</option>
+            <option value="Six">Six</option>
+            <option value="Seven">Seven</option>
+            <option value="Eight">Eight</option>
+            <option value="Nine">Nine</option>
+            <option value="Ten">Ten</option>
+            <option value="Eleven">Eleven</option>
+            <option value="Twelve">Twelve</option>
+            <option value="__other__">Other (type manually)</option>
+          </select>
+          <input type="text" id="f_class_custom" placeholder="Type class name" style="display:none;margin-top:6px;">
+        </div>
+        <div class="field">
+          <label>শাখা</label>
+          <select id="f_section">
+            <option value="">-- Select --</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+            <option value="__other__">Other (type manually)</option>
+          </select>
+          <input type="text" id="f_section_custom" placeholder="Type section name" style="display:none;margin-top:6px;">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>বিভাগ (ঐচ্ছিক)</label>
+          <select id="f_department">
+            <option value="">-- Not Applicable / Select --</option>
+            <option value="Science">Science</option>
+            <option value="Business Studies">Business Studies</option>
+            <option value="Humanities">Humanities</option>
+            <option value="__other__">Other (type manually)</option>
+          </select>
+          <input type="text" id="f_department_custom" placeholder="Type department name" style="display:none;margin-top:6px;">
+        </div>
+        <div class="field">
+          <label>চতুর্থ বিষয় (ঐচ্ছিক)</label>
+          <select id="f_fourth_subject">
+            <option value="">-- নেই / নির্বাচন করুন --</option>
+            <option value="উচ্চতর গণিত">উচ্চতর গণিত</option>
+            <option value="কৃষি শিক্ষা">কৃষি শিক্ষা</option>
+            <option value="গার্হস্থ্য বিজ্ঞান">গার্হস্থ্য বিজ্ঞান</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-actions" style="margin-top:0;">
+        <button class="btn outline small" id="copyLastSubjects" type="button">⧉ পূর্ববর্তী বিষয় তালিকা ব্যবহার করুন</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+      <table class="subj-table" style="min-width:860px;">
+        <thead>
+          <tr>
+            <th style="width:18%">বিষয়ের নাম</th>
+            <th>সৃজনশীল পূর্ণমান</th><th>সৃজনশীল প্রাপ্ত</th>
+            <th>বহুনির্বাচনী পূর্ণমান</th><th>বহুনির্বাচনী প্রাপ্ত</th>
+            <th style="width:110px;">ব্যবহারিক (২৫)</th>
+            <th style="width:80px;">৪র্থ বিষয়</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="subjectsBody"></tbody>
+      </table>
+      </div>
+      <button class="btn outline small" id="addSubjectRow" type="button" style="margin-top:8px;">+ বিষয় যোগ করুন</button>
+      <div class="hint" style="margin-top:10px;margin-bottom:0;">
+        <strong>শ্রেণি নির্বাচন:</strong> ষষ্ঠ, সপ্তম বা অষ্টম বাছাই করলে সেই শ্রেণির নির্ধারিত ৯টি বিষয় স্বয়ংক্রিয়ভাবে বসে যাবে।
+        <strong>বিভাগ নির্বাচন:</strong> Science/Business Studies/Humanities বাছাই করলে সেই বিভাগের বিষয়সমূহ স্বয়ংক্রিয়ভাবে বসে যাবে (নবম-দশম শ্রেণির জন্য)।
+        <strong>চতুর্থ বিষয়:</strong> উপরের ড্রপডাউন থেকে বাছাই করলে সেটি স্বয়ংক্রিয়ভাবে বিষয় তালিকায় যুক্ত হয়ে "৪র্থ বিষয়" হিসেবে চিহ্নিত হবে।
+        <br><strong>ইংরেজি ১ম ও ইংরেজি ২য় পত্র</strong> নির্বাচন করলে সৃজনশীল/বহুনির্বাচনী ভাগ থাকবে না — শুধু ১০০ নম্বরের একটি ঘরে (সৃজনশীল প্রাপ্ত কলামে) সরাসরি নম্বর দিতে হবে; বাকি ঘরগুলো স্বয়ংক্রিয়ভাবে বন্ধ হয়ে যাবে।
+        <br><strong>তথ্য ও যোগাযোগ প্রযুক্তি (ICT):</strong> শ্রেণি ৯ বা ১০ নির্বাচিত থাকলে এই বিষয়ে বহুনির্বাচনী ও ব্যবহারিকের ঘর চালু থাকবে। শ্রেণি ৬, ৭ বা ৮ নির্বাচিত থাকলে শুধু সৃজনশীল ২৫ ও ব্যবহারিক ২৫ (মোট ৫০) থাকবে, বহুনির্বাচনী থাকবে না। অন্য যেকোনো শ্রেণিতে ICT বাছাই করলে এটি ১০০ নম্বরের একটি মাত্র ঘরে পরিণত হবে।
+        <br>প্রতিটি বিষয়ে সৃজনশীল, বহুনির্বাচনী ও (থাকলে) ব্যবহারিক — প্রতিটি অংশে আলাদাভাবে পাস করতে হবে — একটিতে ফেল করলে সামগ্রিক নম্বর ভালো হলেও সেই বিষয়টি অকৃতকার্য গণ্য হবে (৬ষ্ঠ-৮ম শ্রেণির জন্য শুধু মোট নম্বরের ভিত্তিতে পাস/ফেল ধরা হয়)।
+        <br><strong>৬ষ্ঠ-৮ম শ্রেণির বাংলা ২য় পত্র ও ইংরেজি ২য় পত্র:</strong> এই দুই বিষয়ে শুধু সৃজনশীল ৫০ নম্বরের একটি ঘরে নম্বর দিতে হবে (বহুনির্বাচনী/ব্যবহারিক থাকবে না)। ১ম পত্রের সাথে মিলিয়ে (১০০+৫০=১৫০ নম্বরের মধ্যে) মোট ৫০ নম্বর পেলেই সেই বিষয়ে (বাংলা/ইংরেজি) পাস ধরা হবে এবং সেই অনুযায়ী GPA গণনা হবে।
+        <br><strong>ব্যবহারিক (২৫):</strong> যেসব বিষয়ে ব্যবহারিক পরীক্ষা আছে (যেমন বিজ্ঞান বিষয়সমূহ, আইসিটি), সেই সারিতে "আছে" চেকবক্স টিক দিলে ব্যবহারিকের পূর্ণমান ও প্রাপ্ত নম্বর দেওয়ার ঘর চালু হবে (ডিফল্ট ২৫, প্রয়োজনে বদলানো যাবে)।
+        ৪র্থ বিষয়ে মোট প্রাপ্ত নম্বর ৪০-এর নিচে (বা সমমান গ্রেড পয়েন্ট ২.০০-এর নিচে) হলে কোনো নম্বর/গ্রেড যোগ হবে না; ৪০-এর উপরে যা পাবে শুধু সেই অতিরিক্ত নম্বর এবং গ্রেড পয়েন্ট ২-এর উপরে যা পাবে শুধু সেই অতিরিক্ত অংশ মোট ফলাফলে যোগ হবে।
+        <br><strong>নবম ও দশম শ্রেণির জন্য:</strong> "বাংলা ১ম পত্র" + "বাংলা ২য় পত্র" এবং "ইংরেজি ১ম পত্র" + "ইংরেজি ২য় পত্র" স্বয়ংক্রিয়ভাবে যোগ হয়ে একটি করে বিষয় হিসেবে গণনা হবে। মোট নম্বর = (৪র্থ বিষয় বাদে সকল বিষয়ের প্রাপ্ত নম্বরের যোগফল) + (৪র্থ বিষয়ে ৪০-এর বেশি যা পাবে শুধু তা)। মোট জিপিএ = [(৪র্থ বিষয় বাদে সকল বিষয়ের গ্রেড পয়েন্টের যোগফল) + (৪র্থ বিষয়ে ২-এর উপরে যা পাবে শুধু তা)] ÷ ৯।
+      </div>
+
+      <div class="row-actions">
+        <button class="btn" id="saveStudentBtn">💾 সংরক্ষণ করুন</button>
+        <button class="btn outline" id="clearFormBtn" type="button">রিসেট করুন</button>
+        <button class="btn danger" id="cancelEditBtn" type="button" style="display:none;">সম্পাদনা বাতিল</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LIST/PRINT TAB ================= -->
+  <div class="tab-panel" id="tab-list" style="display:none;">
+    <div class="dashboard-stats" id="dashboardStats"></div>
+    <div class="panel">
+      <h2>শিক্ষার্থী তালিকা</h2>
+      <div class="hint">শ্রেণি, শাখা ও বিভাগ অনুযায়ী ফিল্টার করে একসাথে সকল রেজাল্ট শিট PDF আকারে প্রিন্ট করুন, অথবা একটি সংক্ষিপ্ত তালিকা (নাম, রোল, নম্বর, জিপিএ, মেধাস্থান) হিসেবে প্রিন্ট করুন — রোল নম্বরের ক্রমে অথবা মেধাস্থানের ক্রমে, দুইভাবেই। "বিভাগ" ফিল্টার দিয়ে শুধু Science/Business Studies/Humanities-এর যেকোনো একটি বিভাগের ফলাফল আলাদাভাবে খুঁজে বের করে প্রিন্ট করা যাবে। নির্দিষ্ট কারো রেজাল্ট খুঁজে সংশোধন করতে নিচের "নাম/রোল খুঁজুন" ঘরে লিখুন — এটি সব শ্রেণির মধ্যে থেকে খুঁজে বের করবে, তারপর ✎ বাটনে ক্লিক করে সংশোধন করুন।</div>
+
+      <div class="filter-bar">
+        <div class="field">
+          <label>শ্রেণি</label>
+          <select id="filterClass"><option value="">সকল শ্রেণি</option></select>
+        </div>
+        <div class="field">
+          <label>শাখা</label>
+          <select id="filterSection"><option value="">সকল শাখা</option></select>
+        </div>
+        <div class="field">
+          <label>বিভাগ</label>
+          <select id="filterDepartment"><option value="">সকল বিভাগ</option></select>
+        </div>
+        <div class="field search">
+          <label>নাম / রোল খুঁজুন (সব শ্রেণি থেকে)</label>
+          <input type="text" id="filterSearch" placeholder="নাম বা রোল লিখুন...">
+        </div>
+        <div class="field">
+          <button class="btn gold" id="printAllBtn">🖨️ ফিল্টার করা সকল রেজাল্ট প্রিন্ট করুন</button>
+        </div>
+        <div class="field">
+          <button class="btn outline" id="printClassListBtn">📋 শ্রেণি/শাখাভিত্তিক তালিকা প্রিন্ট করুন</button>
+        </div>
+        <div class="field">
+          <button class="btn outline" id="printMeritListBtn">🏆 মেধা তালিকা অনুসারে প্রিন্ট করুন</button>
+        </div>
+        <div class="field">
+          <button class="btn outline" id="printTabulationBtn">📊 সকল বিষয়ের নম্বর তালিকা (টেবুলেশন শীট) প্রিন্ট করুন</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="student-table">
+          <thead>
+            <tr><th>নাম</th><th>রোল</th><th>শ্রেণি</th><th>শাখা</th><th>বিভাগ</th><th>মোট নম্বর</th><th>মেধাস্থান</th><th>ফলাফল</th><th></th></tr>
+          </thead>
+          <tbody id="studentTableBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <div class="glyph">🗂️</div>
+        কোনো শিক্ষার্থী পাওয়া যায়নি। "শিক্ষার্থী যোগ করুন" ট্যাব থেকে তথ্য যুক্ত করুন।
+      </div>
+      <div class="footer-note" id="countNote"></div>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS TAB ================= -->
+  <div class="tab-panel" id="tab-settings" style="display:none;">
+    <div class="panel">
+      <h2>প্রতিষ্ঠানের তথ্য</h2>
+      <div class="hint">এই তথ্যগুলো প্রতিটি রেজাল্ট শিটের উপরে ছাপা হবে।</div>
+
+      <div class="field">
+        <label>প্রতিষ্ঠানের লোগো</label>
+        <div class="logo-upload-row">
+          <img id="logoPreview" class="logo-preview" style="display:none;" alt="লোগো প্রিভিউ">
+          <div id="logoPlaceholder" class="logo-preview placeholder">লোগো নেই</div>
+          <input type="file" id="logoInput" accept="image/*" style="max-width:220px;">
+          <button class="btn outline small" id="removeLogoBtn" type="button">লোগো মুছুন</button>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label>প্রতিষ্ঠানের নাম</label>
+          <input type="text" id="s_name" placeholder="যেমন: আদর্শ উচ্চ বিদ্যালয়">
+        </div>
+        <div class="field">
+          <label>প্রতিষ্ঠার সাল (ঐচ্ছিক)</label>
+          <input type="text" id="s_establishedYear" placeholder="যেমন: ১৯৮৫">
+        </div>
+        <div class="field">
+          <label>ঠিকানা</label>
+          <input type="text" id="s_address" placeholder="যেমন: ঢাকা, বাংলাদেশ">
+        </div>
+        <div class="field">
+          <label>পরীক্ষার নাম</label>
+          <input type="text" id="s_exam" placeholder="যেমন: বার্ষিক পরীক্ষা">
+        </div>
+        <div class="field">
+          <label>শিক্ষাবর্ষ / সেশন</label>
+          <input type="text" id="s_session" placeholder="যেমন: ২০২৬">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label>প্রধান রঙ (থিম কালার)</label>
+          <div class="color-field"><input type="color" id="s_primaryColor"><span>হেডার, বাটন ও টেবিলে ব্যবহৃত হবে</span></div>
+        </div>
+        <div class="field">
+          <label>সহায়ক রঙ (গোল্ড অ্যাকসেন্ট)</label>
+          <div class="color-field"><input type="color" id="s_goldColor"><span>ট্যাব, বাটন ও সীলে ব্যবহৃত হবে</span></div>
+        </div>
+      </div>
+
+      <div class="row-actions">
+        <button class="btn" id="saveSettingsBtn">💾 সংরক্ষণ করুন</button>
+        <button class="btn danger" id="resetAllBtn" type="button">🗑️ সকল ডাটা মুছে ফেলুন</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 style="font-size:18px;">ব্যাকআপ ও লোকাল সংরক্ষণ</h2>
+      <div class="hint">সব শিক্ষার্থীর তথ্য একটি ফাইলে (.json) ডাউনলোড করে যেকোনো ফোল্ডারে রাখুন — পরে সেই ফাইল থেকে যেকোনো কম্পিউটারে ডাটা ফিরিয়ে আনতে পারবেন।</div>
+      <div class="row-actions" style="margin-top:0;">
+        <button class="btn gold" id="exportBackupBtn" type="button">⬇️ ব্যাকআপ ফাইল ডাউনলোড করুন</button>
+        <label class="btn outline" style="margin:0;">
+          ⬆️ ব্যাকআপ থেকে পুনরুদ্ধার করুন
+          <input type="file" id="importBackupInput" accept="application/json" style="display:none;">
+        </label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 style="font-size:18px;">গ্রেডিং পদ্ধতি</h2>
+      <div class="hint">প্রয়োজন অনুযায়ী গ্রেডের সীমা, নাম ও জিপিএ পরিবর্তন করতে পারবেন। সর্বোচ্চ শতকরা হার থেকে সাজিয়ে দিন।</div>
+      <table class="grade-table">
+        <thead>
+          <tr><th style="width:35%">সর্বনিম্ন শতকরা হার (%)</th><th style="width:35%">গ্রেড</th><th style="width:20%">জিপিএ</th><th></th></tr>
+        </thead>
+        <tbody id="gradeScaleBody"></tbody>
+      </table>
+      <div class="row-actions">
+        <button class="btn outline small" id="addGradeRowBtn" type="button">+ ধাপ যোগ করুন</button>
+        <button class="btn small" id="saveGradeScaleBtn" type="button">💾 গ্রেডিং সংরক্ষণ করুন</button>
+        <button class="btn outline small" id="resetGradeScaleBtn" type="button">পূর্বনির্ধারিত মানে ফিরুন</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const STORAGE_KEY = "result-sheet-app-data";
+  const DEFAULT_GRADE_SCALE = [
+    {min:80, letter:'A+', gpa:5.0},
+    {min:70, letter:'A', gpa:4.0},
+    {min:60, letter:'A-', gpa:3.5},
+    {min:50, letter:'B', gpa:3.0},
+    {min:40, letter:'C', gpa:2.0},
+    {min:33, letter:'D', gpa:1.0},
+    {min:0, letter:'F', gpa:0.0}
+  ];
+  let state = {
+    settings:{
+      name:"শিক্ষা প্রতিষ্ঠান", address:"", exam:"বার্ষিক পরীক্ষা", session:"", establishedYear:"",
+      logo:null, primaryColor:"#0F3D2E", goldColor:"#B8892B",
+      gradeScale: JSON.parse(JSON.stringify(DEFAULT_GRADE_SCALE))
+    },
+    students:[]
+  };
+  let editingId = null;
+
+  function shadeColor(hex, percent){
+    try{
+      let f = parseInt(hex.slice(1),16), t = percent<0?0:255, p = Math.abs(percent);
+      let R=f>>16, G=f>>8&0x00FF, B=f&0x0000FF;
+      const newR = Math.round((t-R)*p)+R, newG = Math.round((t-G)*p)+G, newB = Math.round((t-B)*p)+B;
+      return "#"+(0x1000000+newR*0x10000+newG*0x100+newB).toString(16).slice(1);
+    }catch(e){ return hex; }
+  }
+  function applyTheme(){
+    const primary = state.settings.primaryColor || '#0F3D2E';
+    const gold = state.settings.goldColor || '#B8892B';
+    document.documentElement.style.setProperty('--primary', primary);
+    document.documentElement.style.setProperty('--primary-light', shadeColor(primary, 0.18));
+    document.documentElement.style.setProperty('--gold', gold);
+    document.documentElement.style.setProperty('--gold-soft', shadeColor(gold, 0.72));
+  }
+
+  function normalizeSubject(s){
+    if(!s) return s;
+    if(s.cqFull===undefined){
+      return {
+        name: s.name,
+        cqFull: Number(s.full)||0, cqObtained: Number(s.obtained)||0,
+        mcqFull: 0, mcqObtained: 0,
+        hasPractical:false, pracFull:0, pracObtained:0,
+        isFourth: !!s.isFourth
+      };
+    }
+    return Object.assign({hasPractical:false, pracFull:0, pracObtained:0}, s);
+  }
+  function normalizeStudents(students){
+    return (students||[]).map(st=> Object.assign({}, st, {subjects:(st.subjects||[]).map(normalizeSubject)}));
+  }
+
+  // ---------- storage (works both inside Claude.ai and as a standalone local file) ----------
+  const hasCloudStorage = (typeof window.storage !== 'undefined' && window.storage && typeof window.storage.get === 'function');
+  const LOCAL_KEY = "result_sheet_app_local_backup";
+
+  async function loadData(){
+    try{
+      let raw = null;
+      if(hasCloudStorage){
+        const res = await window.storage.get(STORAGE_KEY);
+        if(res && res.value) raw = res.value;
+      } else {
+        raw = localStorage.getItem(LOCAL_KEY);
+      }
+      if(raw){
+        const parsed = JSON.parse(raw);
+        state.settings = Object.assign({}, state.settings, parsed.settings||{});
+        if(!Array.isArray(state.settings.gradeScale) || !state.settings.gradeScale.length){
+          state.settings.gradeScale = JSON.parse(JSON.stringify(DEFAULT_GRADE_SCALE));
+        }
+        state.students = normalizeStudents(parsed.students);
+      }
+    }catch(e){ /* no existing data yet */ }
+    applyTheme();
+    applySettingsToUI();
+    renderAll();
+  }
+  async function persist(){
+    try{
+      if(hasCloudStorage){
+        await window.storage.set(STORAGE_KEY, JSON.stringify(state));
+      } else {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+      }
+    }catch(e){
+      showToast("⚠️ সংরক্ষণে সমস্যা হয়েছে, আবার চেষ্টা করুন");
+      console.error(e);
+    }
+  }
+
+  // ---------- manual backup export / import (for local computer use) ----------
+  function exportBackup(){
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0,10);
+    a.href = url;
+    a.download = `result-sheet-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("⬇️ ব্যাকআপ ফাইল ডাউনলোড হয়েছে");
+  }
+  function importBackup(file){
+    const reader = new FileReader();
+    reader.onload = async ()=>{
+      try{
+        const parsed = JSON.parse(reader.result);
+        if(!parsed || !Array.isArray(parsed.students)) throw new Error('invalid');
+        state.settings = Object.assign({}, state.settings, parsed.settings||{});
+        if(!Array.isArray(state.settings.gradeScale) || !state.settings.gradeScale.length){
+          state.settings.gradeScale = JSON.parse(JSON.stringify(DEFAULT_GRADE_SCALE));
+        }
+        state.students = normalizeStudents(parsed.students);
+        await persist();
+        applyTheme();
+        applySettingsToUI();
+        renderAll();
+        showToast("✅ ব্যাকআপ থেকে ডাটা লোড করা হয়েছে");
+      }catch(e){
+        showToast("⚠️ ফাইলটি সঠিক ব্যাকআপ ফাইল নয়");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+
+  // ---------- tabs ----------
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach(p=>p.style.display='none');
+      document.getElementById('tab-'+btn.dataset.tab).style.display='block';
+      if(btn.dataset.tab==='list') renderList();
+    });
+  });
+
+  // ---------- grading ----------
+  function gradeFromPercent(pct){
+    const scale = (state.settings.gradeScale && state.settings.gradeScale.length)
+      ? [...state.settings.gradeScale].sort((a,b)=>b.min-a.min)
+      : DEFAULT_GRADE_SCALE;
+    for(const g of scale){
+      if(pct >= Number(g.min)) return {letter:g.letter, gpa:Number(g.gpa)};
+    }
+    return scale[scale.length-1] ? {letter:scale[scale.length-1].letter, gpa:Number(scale[scale.length-1].gpa)} : {letter:'F', gpa:0};
+  }
+  function isFailLetter(letter){
+    // the lowest-gpa step in the scale is treated as the failing grade
+    const scale = (state.settings.gradeScale && state.settings.gradeScale.length) ? state.settings.gradeScale : DEFAULT_GRADE_SCALE;
+    const lowest = [...scale].sort((a,b)=>a.gpa-b.gpa)[0];
+    return lowest && lowest.letter === letter;
+  }
+  function getFailTier(){
+    const scale = (state.settings.gradeScale && state.settings.gradeScale.length) ? state.settings.gradeScale : DEFAULT_GRADE_SCALE;
+    return [...scale].sort((a,b)=>a.gpa-b.gpa)[0] || {letter:'F', gpa:0};
+  }
+  function getPassThresholdPct(){
+    const scale = (state.settings.gradeScale && state.settings.gradeScale.length) ? state.settings.gradeScale : DEFAULT_GRADE_SCALE;
+    const asc = [...scale].sort((a,b)=>a.min-b.min);
+    return asc.length>=2 ? Number(asc[1].min) : 33;
+  }
+  // ---------- 9th-10th (SSC) paper merging: বাংলা ১ম+২য় পত্র and ইংরেজি ১ম+২য় পত্র combine into one subject ----------
+  function isSSCClass(cls){
+    if(!cls) return false;
+    const c = String(cls).trim();
+    const lower = c.toLowerCase();
+    const patterns = ['নবম','দশম','৯ম','১০ম','এসএসসি','ssc','nine','ten'];
+    if(patterns.some(p=> c.includes(p) || lower.includes(p))) return true;
+    if(c==='৯' || c==='9' || c==='১০' || c==='10') return true;
+    return false;
+  }
+  const PAPER_MERGE_PAIRS = [
+    {a:'বাংলা ১ম পত্র', b:'বাংলা ২য় পত্র', name:'বাংলা'},
+    {a:'ইংরেজি ১ম পত্র', b:'ইংরেজি ২য় পত্র', name:'ইংরেজি'}
+  ];
+  function mergeCombinablePapers(subjects){
+    const arr = subjects.map(s=>Object.assign({}, s));
+    const skip = new Set();
+    const merged = [];
+    PAPER_MERGE_PAIRS.forEach(pair=>{
+      const ai = arr.findIndex((s,i)=> s.name===pair.a && !s.isFourth && !skip.has(i));
+      const bi = arr.findIndex((s,i)=> s.name===pair.b && !s.isFourth && !skip.has(i));
+      if(ai>-1 && bi>-1){
+        const cqFull = (Number(arr[ai].cqFull)||0) + (Number(arr[bi].cqFull)||0);
+        const cqObtained = (Number(arr[ai].cqObtained)||0) + (Number(arr[bi].cqObtained)||0);
+        const mcqFull = (Number(arr[ai].mcqFull)||0) + (Number(arr[bi].mcqFull)||0);
+        const mcqObtained = (Number(arr[ai].mcqObtained)||0) + (Number(arr[bi].mcqObtained)||0);
+        const pracFull = (Number(arr[ai].pracFull)||0) + (Number(arr[bi].pracFull)||0);
+        const pracObtained = (Number(arr[ai].pracObtained)||0) + (Number(arr[bi].pracObtained)||0);
+        const hasPractical = !!(arr[ai].hasPractical || arr[bi].hasPractical);
+        merged.push({name:pair.name, cqFull, cqObtained, mcqFull, mcqObtained, hasPractical, pracFull, pracObtained, isFourth:false, isMerged:true});
+        skip.add(ai); skip.add(bi);
+      }
+    });
+    arr.forEach((s,i)=>{ if(!skip.has(i)) merged.push(s); });
+    return merged;
+  }
+
+  const SPECIAL_PASS_SUBJECTS = ["পদার্থ বিজ্ঞান","রসায়ন বিজ্ঞান","জীব বিজ্ঞান","উচ্চতর গণিত","কৃষি শিক্ষা","গার্হস্থ্য বিজ্ঞান"];
+  const SPECIAL_PASS_MARKS = {cq:17, mcq:8, prac:8};
+  // সৃজনশীল ৭০-এ ২৩ এবং বহুনির্বাচনী ৩০-এ ১০ নম্বর পেলে পাস — এই নিয়ম প্রযোজ্য বিষয়সমূহ (৯ম-১০ম শ্রেণি)
+  const SUBJECT_PASS_MARKS_23_10 = ["গণিত","ধর্ম ও নৈতিক শিক্ষা","বাংলাদেশ ও বিশ্ব পরিচয়","হিসাব বিজ্ঞান","ব্যবসায় উদ্যোগ","ফিন্যান্স ও ব্যাংকিং","সাধারন বিজ্ঞান","অর্থনীতি","ভূগোল ও পরিবেশ","ইতিহাস ও বিশ্ব সভ্যতা"];
+  const SPECIAL_PASS_MARKS_23_10 = {cq:23, mcq:10};
+  // ৯ম-১০ম শ্রেণির বাংলা: ১ম+২য় পত্র মিলিয়ে গণনা হয় বলে সৃজনশীল (১৪০-এ ৪৬) ও বহুনির্বাচনী (৬০-এ ২০) মিলিতভাবে পাস নম্বর
+  const MERGED_PAPER_PASS_MARKS = {
+    "বাংলা": {cq:46, mcq:20}
+  };
+  // ৬ষ্ঠ-৮ম শ্রেণির বাংলা ও ইংরেজি: ১ম+২য় পত্র মিলিয়ে (১৫০ নম্বরের মধ্যে) ৫০ পেলে পাস
+  const JUNIOR_MERGED_PASS_MARK = 50;
+
+  function computeResult(student){
+    const isSSC = isSSCClass(student.class);
+    const isJunior = isJuniorClass(student.class);
+    const subjectsForCalc = (isSSC || isJunior) ? mergeCombinablePapers(student.subjects) : student.subjects;
+    const passThreshold = getPassThresholdPct();
+    const failTier = getFailTier();
+    let totalObtained=0, totalFull=0, anyFail=false, gpaSum=0, mainCount=0;
+    let fourthBonusMarks=0, fourthBonusGpa=0;
+    const rows = subjectsForCalc.map(s=>{
+      const cqFull = Number(s.cqFull)||0, cqObtained = Number(s.cqObtained)||0;
+      const mcqFull = Number(s.mcqFull)||0, mcqObtained = Number(s.mcqObtained)||0;
+      const hasPractical = !!s.hasPractical;
+      const pracFull = hasPractical ? (Number(s.pracFull)||0) : 0;
+      const pracObtained = hasPractical ? (Number(s.pracObtained)||0) : 0;
+      const full = cqFull + mcqFull + pracFull;
+      const obt = cqObtained + mcqObtained + pracObtained;
+      const pct = full>0 ? (obt/full*100) : 0;
+      const g = gradeFromPercent(pct);
+      let splitOk;
+      if(isJunior && s.isMerged){
+        // ৬ষ্ঠ-৮ম শ্রেণির বাংলা/ইংরেজি: ১ম+২য় পত্র মিলিয়ে ১৫০-এ ৫০ পেলে পাস
+        splitOk = obt >= JUNIOR_MERGED_PASS_MARK;
+      } else if(isJunior){
+        // ৬ষ্ঠ-৮ম শ্রেণির বাকি বিষয়ের জন্য শুধু বিষয়ের মোট নম্বরের ভিত্তিতে পাস/ফেল ধরা হবে
+        splitOk = pct >= passThreshold;
+      } else if(isSSC && s.isMerged && MERGED_PAPER_PASS_MARKS[s.name]){
+        // ৯ম-১০ম শ্রেণির বাংলা: ১ম ও ২য় পত্র মিলিয়ে নির্দিষ্ট পাস নম্বর
+        const marks = MERGED_PAPER_PASS_MARKS[s.name];
+        const cqOk = cqFull>0 ? (cqObtained >= marks.cq) : true;
+        const mcqOk = mcqFull>0 ? (mcqObtained >= marks.mcq) : true;
+        splitOk = cqOk && mcqOk;
+      } else if(isSSC && SPECIAL_PASS_SUBJECTS.includes(s.name)){
+        // ৯ম-১০ম শ্রেণির পদার্থ/রসায়ন/জীব/উচ্চতর গণিত/কৃষি/গার্হস্থ্য বিজ্ঞান: নির্দিষ্ট পাস নম্বর (সৃজনশীল ১৭, বহুনির্বাচনী ৮, ব্যবহারিক ৮)
+        const cqOk = cqFull>0 ? (cqObtained >= SPECIAL_PASS_MARKS.cq) : true;
+        const mcqOk = mcqFull>0 ? (mcqObtained >= SPECIAL_PASS_MARKS.mcq) : true;
+        const pracOk = pracFull>0 ? (pracObtained >= SPECIAL_PASS_MARKS.prac) : true;
+        splitOk = cqOk && mcqOk && pracOk;
+      } else if(isSSC && SUBJECT_PASS_MARKS_23_10.includes(s.name)){
+        // ৯ম-১০ম শ্রেণির গণিত/ধর্ম/বাংলাদেশ ও বিশ্বপরিচয়/হিসাব বিজ্ঞান/ব্যবসায় উদ্যোগ/ফিন্যান্স ও ব্যাংকিং/সাধারন বিজ্ঞান/অর্থনীতি/ভূগোল/ইতিহাস ও বিশ্ব সভ্যতা:
+        // সৃজনশীল ৭০-এ ২৩ এবং বহুনির্বাচনী ৩০-এ ১০ পেলে পাস
+        const cqOk = cqFull>0 ? (cqObtained >= SPECIAL_PASS_MARKS_23_10.cq) : true;
+        const mcqOk = mcqFull>0 ? (mcqObtained >= SPECIAL_PASS_MARKS_23_10.mcq) : true;
+        const pracOk = pracFull>0 ? ((pracObtained/pracFull*100) >= passThreshold) : true;
+        splitOk = cqOk && mcqOk && pracOk;
+      } else {
+        const cqPct = cqFull>0 ? (cqObtained/cqFull*100) : 100;
+        const mcqPct = mcqFull>0 ? (mcqObtained/mcqFull*100) : 100;
+        const pracPct = pracFull>0 ? (pracObtained/pracFull*100) : 100;
+        splitOk = (cqPct >= passThreshold) && (mcqPct >= passThreshold) && (pracPct >= passThreshold);
+      }
+
+      if(s.isFourth){
+        const passMarkThreshold = 0.4*full; // "৪০" scaled to this subject's full marks
+        const qualifiesMarks = splitOk && (obt > passMarkThreshold);
+        const qualifiesGpa = splitOk && (g.gpa > 2);
+        const bonusMarks = qualifiesMarks ? Math.max(0, obt - passMarkThreshold) : 0;
+        const bonusGpa = qualifiesGpa ? (g.gpa - 2) : 0;
+        fourthBonusMarks += bonusMarks;
+        fourthBonusGpa += bonusGpa;
+        return {name:s.name, cqFull, cqObtained, mcqFull, mcqObtained, hasPractical, pracFull, pracObtained, full, obt, letter:g.letter, gpa:g.gpa, isFourth:true, bonusMarks, bonusGpa, splitOk};
+      }
+
+      let letter = g.letter, gpa = g.gpa, failedHere = isFailLetter(g.letter);
+      if(!splitOk){
+        failedHere = true;
+        letter = failTier.letter; gpa = Number(failTier.gpa);
+      }
+      if(failedHere) anyFail = true;
+      totalObtained += obt; totalFull += full; gpaSum += gpa; mainCount++;
+      return {name:s.name, cqFull, cqObtained, mcqFull, mcqObtained, hasPractical, pracFull, pracObtained, full, obt, letter, gpa, isFourth:false, isMerged:!!s.isMerged, splitOk};
+    });
+    totalObtained += fourthBonusMarks;
+    const overallPct = totalFull>0 ? (totalObtained/totalFull*100) : 0;
+    const divisor = isSSC ? 9 : mainCount;
+    // মূল বিষয়গুলোর জিপিএ যোগফল + চতুর্থ বিষয়ের বোনাস জিপিএ — এই যোগফলকে ৯ দ্বারা ভাগ করেই চূড়ান্ত জিপিএ পাওয়া যাবে
+    const finalGpa = anyFail ? 0 : (divisor ? ((gpaSum + fourthBonusGpa) / divisor) : 0);
+    return {
+      rows, totalObtained, totalFull, subjectCount: mainCount,
+      percentage: overallPct.toFixed(2),
+      gpa: finalGpa.toFixed(2),
+      pass: !anyFail
+    };
+  }
+
+  // ---------- টেবুলেশন শীটে বিভাগভিত্তিক বিকল্প বিষয়গুলো একই কলামে একত্রিত করার নিয়ম ----------
+  // যেহেতু একজন শিক্ষার্থী তার বিভাগ/শ্রেণি অনুযায়ী প্রতিটি গ্রুপের মধ্যে একটিমাত্র বিষয় পড়ে,
+  // তাই একই কলামে একাধিক বিকল্প বিষয়কে একত্রিত করলে শীট landscape-এ সব বিষয়সহ সহজে ধরে যায়
+  const TABULATION_SUBJECT_GROUPS = [
+    {label:'বিশ্বপরিচয়/বিজ্ঞান', members:['বাংলাদেশ ও বিশ্ব পরিচয়','সাধারন বিজ্ঞান']},
+    {label:'উচ্চতর/কৃষি/গার্হস্থ্য', members:['উচ্চতর গণিত','কৃষি শিক্ষা','গার্হস্থ্য বিজ্ঞান']},
+    {label:'পদার্থ/ভূগোল/ফিন্যান্স', members:['পদার্থ বিজ্ঞান','ভূগোল ও পরিবেশ','ফিন্যান্স ও ব্যাংকিং']},
+    {label:'রসায়ন/ইতিহাস/হিসাব', members:['রসায়ন বিজ্ঞান','ইতিহাস ও বিশ্ব সভ্যতা','হিসাব বিজ্ঞান']},
+    {label:'জীব/অর্থনীতি/উদ্যোগ', members:['জীব বিজ্ঞান','অর্থনীতি','ব্যবসায় উদ্যোগ']}
+  ];
+  function findTabulationGroup(subjectName){
+    return TABULATION_SUBJECT_GROUPS.find(g=>g.members.includes(subjectName));
+  }
+
+
+  const SUBJECT_LIST = [
+    "বাংলা ১ম পত্র","বাংলা ২য় পত্র","ইংরেজি ১ম পত্র","ইংরেজি ২য় পত্র","গণিত",
+    "ধর্ম ও নৈতিক শিক্ষা","তথ্য ও যোগাযোগ প্রযুক্তি","বাংলাদেশ ও বিশ্ব পরিচয়",
+    "পদার্থ বিজ্ঞান","রসায়ন বিজ্ঞান","জীব বিজ্ঞান","উচ্চতর গণিত","সাধারন বিজ্ঞান",
+    "হিসাব বিজ্ঞান","ফিন্যান্স ও ব্যাংকিং","ব্যবসায় উদ্যোগ","কৃষি শিক্ষা",
+    "গার্হস্থ্য বিজ্ঞান","অর্থনীতি","ইতিহাস ও বিশ্ব সভ্যতা","ভূগোল ও পরিবেশ"
+  ];
+  const FOURTH_SUBJECTS = ["উচ্চতর গণিত","কৃষি শিক্ষা","গার্হস্থ্য বিজ্ঞান"];
+  const JUNIOR_SUBJECTS = [
+    "বাংলা ১ম পত্র","বাংলা ২য় পত্র","ইংরেজি ১ম পত্র","ইংরেজি ২য় পত্র","গণিত",
+    "ধর্ম ও নৈতিক শিক্ষা","তথ্য ও যোগাযোগ প্রযুক্তি","বাংলাদেশ ও বিশ্ব পরিচয়","সাধারন বিজ্ঞান"
+  ];
+  const DEPARTMENT_SUBJECTS = {
+    'Science': ["বাংলা ১ম পত্র","বাংলা ২য় পত্র","ইংরেজি ১ম পত্র","ইংরেজি ২য় পত্র","গণিত","ধর্ম ও নৈতিক শিক্ষা","তথ্য ও যোগাযোগ প্রযুক্তি","বাংলাদেশ ও বিশ্ব পরিচয়","পদার্থ বিজ্ঞান","রসায়ন বিজ্ঞান","জীব বিজ্ঞান"],
+    'Business Studies': ["বাংলা ১ম পত্র","বাংলা ২য় পত্র","ইংরেজি ১ম পত্র","ইংরেজি ২য় পত্র","গণিত","ধর্ম ও নৈতিক শিক্ষা","তথ্য ও যোগাযোগ প্রযুক্তি","বাংলাদেশ ও বিশ্ব পরিচয়","হিসাব বিজ্ঞান","ফিন্যান্স ও ব্যাংকিং","ব্যবসায় উদ্যোগ"],
+    'Humanities': ["বাংলা ১ম পত্র","বাংলা ২য় পত্র","ইংরেজি ১ম পত্র","ইংরেজি ২য় পত্র","গণিত","ধর্ম ও নৈতিক শিক্ষা","তথ্য ও যোগাযোগ প্রযুক্তি","বাংলাদেশ ও বিশ্ব পরিচয়","ইতিহাস ও বিশ্ব সভ্যতা","ভূগোল ও পরিবেশ","অর্থনীতি"]
+  };
+  const CLASS_OPTIONS = ['Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
+  const SECTION_OPTIONS = ['A','B','C','D','E'];
+
+  function subjectSelectOptions(selectedName){
+    const isKnown = SUBJECT_LIST.includes(selectedName);
+    let opts = `<option value="">-- নির্বাচন করুন --</option>`;
+    SUBJECT_LIST.forEach(sub=>{
+      opts += `<option value="${escapeHtml(sub)}" ${selectedName===sub?'selected':''}>${escapeHtml(sub)}</option>`;
+    });
+    opts += `<option value="__other__" ${(selectedName && !isKnown)?'selected':''}>অন্যান্য (নিজে লিখুন)</option>`;
+    return opts;
+  }
+
+  function refreshFourthCheckboxState(tr){
+    const sel = tr.querySelector('.subj-name-select');
+    const chk = tr.querySelector('.subj-fourth');
+    const eligible = FOURTH_SUBJECTS.includes(sel.value);
+    chk.disabled = !eligible;
+    if(!eligible) chk.checked = false;
+  }
+
+  const ENGLISH_SINGLE_SUBJECTS = ["ইংরেজি ১ম পত্র","ইংরেজি ২য় পত্র"];
+  const ICT_SUBJECT_NAME = "তথ্য ও যোগাযোগ প্রযুক্তি";
+  const JUNIOR_FIFTY_MARK_SUBJECTS = ["বাংলা ২য় পত্র","ইংরেজি ২য় পত্র"];
+  function updateRowMode(tr){
+    const sel = tr.querySelector('.subj-name-select');
+    const custom = tr.querySelector('.subj-name-custom');
+    const name = sel.value==='__other__' ? custom.value.trim() : sel.value;
+    const classVal = String(getClassValue()||'').trim();
+    const classIsNineTen = ['9','10','nine','ten'].includes(classVal.toLowerCase());
+    const classIsSixEight = ['6','7','8','six','seven','eight'].includes(classVal.toLowerCase());
+    const isEnglishPaper = ENGLISH_SINGLE_SUBJECTS.includes(name);
+    const isICT = (name===ICT_SUBJECT_NAME);
+    const isJuniorFiftyMark = classIsSixEight && JUNIOR_FIFTY_MARK_SUBJECTS.includes(name);
+
+    let mode = 'normal';
+    if(isJuniorFiftyMark) mode = 'lockSingleFifty';
+    else if(isEnglishPaper) mode = 'lockSingle';
+    else if(isICT && classIsNineTen) mode = 'normal';
+    else if(isICT && classIsSixEight) mode = 'ictJunior';
+    else if(isICT) mode = 'lockSingle';
+
+    const cqFullInput = tr.querySelector('.subj-cq-full');
+    const mcqFullInput = tr.querySelector('.subj-mcq-full');
+    const mcqObtInput = tr.querySelector('.subj-mcq-obt');
+    const hasPracChk = tr.querySelector('.subj-has-prac');
+    const pracInputsDiv = tr.querySelector('.prac-inputs');
+    const pracFullInput = tr.querySelector('.subj-prac-full');
+    const prevMode = tr.dataset.rowMode || 'normal';
+
+    if(mode==='lockSingle'){
+      cqFullInput.value = 100; cqFullInput.readOnly = true;
+      mcqFullInput.value = 0; mcqFullInput.disabled = true;
+      mcqObtInput.value = 0; mcqObtInput.disabled = true;
+      hasPracChk.checked = false; hasPracChk.disabled = true;
+      pracInputsDiv.style.display = 'none';
+    } else if(mode==='lockSingleFifty'){
+      cqFullInput.value = 50; cqFullInput.readOnly = true;
+      mcqFullInput.value = 0; mcqFullInput.disabled = true;
+      mcqObtInput.value = 0; mcqObtInput.disabled = true;
+      hasPracChk.checked = false; hasPracChk.disabled = true;
+      pracInputsDiv.style.display = 'none';
+    } else if(mode==='ictJunior'){
+      cqFullInput.value = 25; cqFullInput.readOnly = true;
+      mcqFullInput.value = 0; mcqFullInput.disabled = true;
+      mcqObtInput.value = 0; mcqObtInput.disabled = true;
+      hasPracChk.checked = true; hasPracChk.disabled = true;
+      pracFullInput.value = 25; pracFullInput.readOnly = true;
+      pracInputsDiv.style.display = 'flex';
+    } else {
+      if(prevMode !== 'normal'){
+        cqFullInput.value = 70;
+        mcqFullInput.value = 30; mcqObtInput.value = '';
+        pracFullInput.value = 25;
+      }
+      cqFullInput.readOnly = false;
+      mcqFullInput.disabled = false;
+      mcqObtInput.disabled = false;
+      hasPracChk.disabled = false;
+      pracFullInput.readOnly = false;
+      pracInputsDiv.style.display = hasPracChk.checked ? 'flex' : 'none';
+    }
+    tr.dataset.rowMode = mode;
+  }
+  function refreshAllRowModes(){
+    document.querySelectorAll('#subjectsBody tr').forEach(updateRowMode);
+  }
+  function attachMarksClamp(fullInput, obtInput){
+    const clamp = ()=>{
+      const full = Number(fullInput.value)||0;
+      const obt = Number(obtInput.value)||0;
+      if(obt > full){
+        obtInput.value = full;
+        showToast(`⚠️ প্রাপ্ত নম্বর পূর্ণমানের (${full}) বেশি হতে পারবে না`);
+      }
+    };
+    obtInput.addEventListener('blur', clamp);
+    fullInput.addEventListener('blur', clamp);
+  }
+  function subjectRowTemplate(name='', cqFull=70, cqObtained='', mcqFull=30, mcqObtained='', isFourth=false, hasPractical=false, pracFull=25, pracObtained=''){
+    const tr = document.createElement('tr');
+    const isKnown = SUBJECT_LIST.includes(name);
+    tr.innerHTML = `
+      <td>
+        <select class="subj-name-select">${subjectSelectOptions(name)}</select>
+        <input type="text" class="subj-name-custom" value="${(!isKnown && name) ? escapeHtml(name) : ''}" placeholder="বিষয়ের নাম লিখুন" style="display:${(!isKnown && name)?'block':'none'};">
+      </td>
+      <td><input type="number" class="subj-cq-full" value="${cqFull}" min="0"></td>
+      <td><input type="number" class="subj-cq-obt" value="${escapeHtml(String(cqObtained))}" min="0" placeholder="নম্বর"></td>
+      <td><input type="number" class="subj-mcq-full" value="${mcqFull}" min="0"></td>
+      <td><input type="number" class="subj-mcq-obt" value="${escapeHtml(String(mcqObtained))}" min="0" placeholder="নম্বর"></td>
+      <td class="prac-cell">
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap;">
+          <input type="checkbox" class="subj-has-prac" ${hasPractical?'checked':''}> আছে
+        </label>
+        <div class="prac-inputs" style="display:${hasPractical?'flex':'none'};gap:4px;margin-top:4px;">
+          <input type="number" class="subj-prac-full" value="${pracFull}" min="0" placeholder="পূর্ণ" style="width:60px;">
+          <input type="number" class="subj-prac-obt" value="${escapeHtml(String(pracObtained))}" min="0" placeholder="প্রাপ্ত" style="width:60px;">
+        </div>
+      </td>
+      <td class="fourth-cell"><input type="checkbox" class="subj-fourth" title="৪র্থ বিষয় হিসেবে গণনা করুন" ${isFourth?'checked':''}></td>
+      <td><button type="button" class="icon-btn remove-subj" title="মুছুন">✕</button></td>
+    `;
+    tr.querySelector('.remove-subj').addEventListener('click', ()=>tr.remove());
+    const sel = tr.querySelector('.subj-name-select');
+    const customInput = tr.querySelector('.subj-name-custom');
+    sel.addEventListener('change', ()=>{
+      customInput.style.display = sel.value==='__other__' ? 'block' : 'none';
+      if(sel.value==='__other__') customInput.focus();
+      refreshFourthCheckboxState(tr);
+      updateRowMode(tr);
+    });
+    customInput.addEventListener('input', ()=> updateRowMode(tr));
+    const hasPracChk = tr.querySelector('.subj-has-prac');
+    const pracInputsDiv = tr.querySelector('.prac-inputs');
+    hasPracChk.addEventListener('change', ()=>{
+      pracInputsDiv.style.display = hasPracChk.checked ? 'flex' : 'none';
+    });
+    attachMarksClamp(tr.querySelector('.subj-cq-full'), tr.querySelector('.subj-cq-obt'));
+    attachMarksClamp(tr.querySelector('.subj-mcq-full'), tr.querySelector('.subj-mcq-obt'));
+    attachMarksClamp(tr.querySelector('.subj-prac-full'), tr.querySelector('.subj-prac-obt'));
+    refreshFourthCheckboxState(tr);
+    updateRowMode(tr);
+    return tr;
+  }
+  function getSubjectRowData(tr){
+    const sel = tr.querySelector('.subj-name-select');
+    const custom = tr.querySelector('.subj-name-custom');
+    const name = sel.value === '__other__' ? custom.value.trim() : sel.value;
+    const hasPractical = tr.querySelector('.subj-has-prac').checked;
+    const cqFull = Number(tr.querySelector('.subj-cq-full').value)||0;
+    const mcqFull = Number(tr.querySelector('.subj-mcq-full').value)||0;
+    const pracFullRaw = hasPractical ? (Number(tr.querySelector('.subj-prac-full').value)||0) : 0;
+    const cqObtained = Math.min(Number(tr.querySelector('.subj-cq-obt').value)||0, cqFull);
+    const mcqObtained = Math.min(Number(tr.querySelector('.subj-mcq-obt').value)||0, mcqFull);
+    const pracObtained = hasPractical ? Math.min(Number(tr.querySelector('.subj-prac-obt').value)||0, pracFullRaw) : 0;
+    return {
+      name,
+      cqFull, cqObtained,
+      mcqFull, mcqObtained,
+      hasPractical,
+      pracFull: pracFullRaw,
+      pracObtained,
+      isFourth: tr.querySelector('.subj-fourth').checked && !tr.querySelector('.subj-fourth').disabled
+    };
+  }
+  document.getElementById('addSubjectRow').addEventListener('click', ()=>{
+    document.getElementById('subjectsBody').appendChild(subjectRowTemplate());
+  });
+  document.getElementById('copyLastSubjects').addEventListener('click', ()=>{
+    if(!state.students.length){ showToast("এখনো কোনো শিক্ষার্থী যুক্ত করা হয়নি"); return; }
+    const last = state.students[state.students.length-1];
+    const body = document.getElementById('subjectsBody');
+    body.innerHTML = '';
+    last.subjects.forEach(s=> body.appendChild(subjectRowTemplate(s.name, s.cqFull, '', s.mcqFull, '', !!s.isFourth, !!s.hasPractical, s.pracFull||25, '')));
+    showToast("পূর্ববর্তী বিষয় তালিকা যুক্ত হয়েছে");
+  });
+
+  function subjectsBodyHasMarks(){
+    return Array.from(document.querySelectorAll('#subjectsBody tr')).some(tr=>{
+      const cq = tr.querySelector('.subj-cq-obt'); const mcq = tr.querySelector('.subj-mcq-obt');
+      return (cq && cq.value!=='') || (mcq && mcq.value!=='');
+    });
+  }
+  function fillSubjectsFromList(names){
+    if(subjectsBodyHasMarks() && !confirm('শ্রেণি/বিভাগ পরিবর্তনে বিষয় তালিকা নতুন করে বসবে, আগের নম্বরগুলো মুছে যাবে। এগিয়ে যাবেন?')) return;
+    const body = document.getElementById('subjectsBody');
+    body.innerHTML = '';
+    names.forEach(n=> body.appendChild(subjectRowTemplate(n, 70, '', 30, '', false)));
+    showToast("✅ বিষয় তালিকা বসানো হয়েছে");
+  }
+  function setFourthSubject(name){
+    const body = document.getElementById('subjectsBody');
+    const rows = Array.from(body.querySelectorAll('tr'));
+    rows.forEach(tr=>{ const chk=tr.querySelector('.subj-fourth'); if(chk && !chk.disabled) chk.checked=false; });
+    if(!name) return;
+    const target = rows.find(tr=>{
+      const sel = tr.querySelector('.subj-name-select');
+      const custom = tr.querySelector('.subj-name-custom');
+      const rowName = sel.value==='__other__' ? custom.value.trim() : sel.value;
+      return rowName === name;
+    });
+    if(target){
+      refreshFourthCheckboxState(target);
+      target.querySelector('.subj-fourth').checked = true;
+    } else {
+      const newRow = subjectRowTemplate(name, 70, '', 30, '', true);
+      body.appendChild(newRow);
+    }
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function getClassValue(){
+    const sel = document.getElementById('f_class').value;
+    return sel==='__other__' ? document.getElementById('f_class_custom').value.trim() : sel;
+  }
+  function getDepartmentValue(){
+    const sel = document.getElementById('f_department').value;
+    return sel==='__other__' ? document.getElementById('f_department_custom').value.trim() : sel;
+  }
+  function getSectionValue(){
+    const sel = document.getElementById('f_section').value;
+    return sel==='__other__' ? document.getElementById('f_section_custom').value.trim() : sel;
+  }
+  function setSelectOrCustom(selectId, customId, value, knownOptions){
+    const sel = document.getElementById(selectId);
+    const custom = document.getElementById(customId);
+    if(value && knownOptions.includes(value)){
+      sel.value = value; custom.style.display='none'; custom.value='';
+    } else if(value){
+      sel.value = '__other__'; custom.style.display='block'; custom.value=value;
+    } else {
+      sel.value=''; custom.style.display='none'; custom.value='';
+    }
+  }
+
+  document.getElementById('f_class').addEventListener('change', function(){
+    document.getElementById('f_class_custom').style.display = this.value==='__other__' ? 'block' : 'none';
+    if(['Six','Seven','Eight'].includes(this.value)) fillSubjectsFromList(JUNIOR_SUBJECTS);
+    refreshAllRowModes();
+  });
+  document.getElementById('f_class_custom').addEventListener('input', refreshAllRowModes);
+  document.getElementById('f_department').addEventListener('change', function(){
+    document.getElementById('f_department_custom').style.display = this.value==='__other__' ? 'block' : 'none';
+    if(DEPARTMENT_SUBJECTS[this.value]) fillSubjectsFromList(DEPARTMENT_SUBJECTS[this.value]);
+  });
+  document.getElementById('f_section').addEventListener('change', function(){
+    document.getElementById('f_section_custom').style.display = this.value==='__other__' ? 'block' : 'none';
+  });
+  document.getElementById('f_fourth_subject').addEventListener('change', function(){
+    setFourthSubject(this.value);
+  });
+
+  function resetForm(){
+    document.getElementById('f_name').value='';
+    document.getElementById('f_roll').value='';
+    document.getElementById('f_class').value='';
+    document.getElementById('f_class_custom').value=''; document.getElementById('f_class_custom').style.display='none';
+    document.getElementById('f_section').value='';
+    document.getElementById('f_section_custom').value=''; document.getElementById('f_section_custom').style.display='none';
+    document.getElementById('f_department').value='';
+    document.getElementById('f_department_custom').value=''; document.getElementById('f_department_custom').style.display='none';
+    document.getElementById('f_fourth_subject').value='';
+    document.getElementById('subjectsBody').innerHTML='';
+    for(let i=0;i<3;i++) document.getElementById('subjectsBody').appendChild(subjectRowTemplate());
+    editingId = null;
+    document.getElementById('formTitle').textContent = 'নতুন শিক্ষার্থীর তথ্য';
+    document.getElementById('cancelEditBtn').style.display='none';
+  }
+  document.getElementById('clearFormBtn').addEventListener('click', resetForm);
+  document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+  // ---------- save student ----------
+  document.getElementById('saveStudentBtn').addEventListener('click', async ()=>{
+    const name = document.getElementById('f_name').value.trim();
+    const roll = document.getElementById('f_roll').value.trim();
+    const cls = getClassValue();
+    const section = getSectionValue();
+    const department = getDepartmentValue();
+    const rows = Array.from(document.querySelectorAll('#subjectsBody tr')).map(getSubjectRowData).filter(s=>s.name!=='');
+
+    if(!name || !roll || !cls){
+      showToast("⚠️ নাম, রোল ও শ্রেণি অবশ্যই দিতে হবে");
+      return;
+    }
+    if(!rows.length){
+      showToast("⚠️ অন্তত একটি বিষয় যুক্ত করুন");
+      return;
+    }
+
+    if(editingId){
+      const idx = state.students.findIndex(s=>s.id===editingId);
+      if(idx>-1){
+        state.students[idx] = Object.assign(state.students[idx], {name, roll, class:cls, section, department, subjects:rows});
+      }
+      showToast("✅ তথ্য আপডেট করা হয়েছে");
+    } else {
+      state.students.push({
+        id: 'stu_'+Date.now()+'_'+Math.floor(Math.random()*1000),
+        name, roll, class:cls, section, department, subjects: rows
+      });
+      showToast("✅ শিক্ষার্থী সংরক্ষণ করা হয়েছে");
+    }
+    await persist();
+    resetForm();
+    renderAll();
+  });
+
+  // ---------- list rendering ----------
+  function uniqueValues(field){
+    return [...new Set(state.students.map(s=>s[field]).filter(Boolean))];
+  }
+  function renderFilters(){
+    const clsSel = document.getElementById('filterClass');
+    const secSel = document.getElementById('filterSection');
+    const deptSel = document.getElementById('filterDepartment');
+    const curCls = clsSel.value, curSec = secSel.value, curDept = deptSel.value;
+    clsSel.innerHTML = '<option value="">সকল শ্রেণি</option>' + uniqueValues('class').map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    secSel.innerHTML = '<option value="">সকল শাখা</option>' + uniqueValues('section').map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    deptSel.innerHTML = '<option value="">সকল বিভাগ</option>' + uniqueValues('department').map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    clsSel.value = curCls; secSel.value = curSec; deptSel.value = curDept;
+  }
+
+  function getFiltered(){
+    const cls = document.getElementById('filterClass').value;
+    const sec = document.getElementById('filterSection').value;
+    const dept = document.getElementById('filterDepartment').value;
+    const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+    if(q){
+      // নাম/রোল দিয়ে খুঁজলে শ্রেণি-শাখা-বিভাগ ফিল্টার উপেক্ষা করে সব শিক্ষার্থীর মধ্যে খোঁজা হবে,
+      // যাতে নির্দিষ্ট কারো রেজাল্ট সহজে খুঁজে বের করে সংশোধন করা যায়
+      return state.students.filter(s=> s.name.toLowerCase().includes(q) || s.roll.toLowerCase().includes(q));
+    }
+    return state.students.filter(s=>{
+      if(cls && s.class!==cls) return false;
+      if(sec && s.section!==sec) return false;
+      if(dept && s.department!==dept) return false;
+      return true;
+    });
+  }
+
+  function renderDashboardStats(){
+    const el = document.getElementById('dashboardStats');
+    if(!el) return;
+    const total = state.students.length;
+    let passCount = 0, gpaSum = 0, gpaCount = 0;
+    state.students.forEach(s=>{
+      const res = computeResult(s);
+      if(res.pass) passCount++;
+      const g = Number(res.gpa);
+      if(!isNaN(g) && g>0){ gpaSum += g; gpaCount++; }
+    });
+    const passRate = total ? ((passCount/total)*100).toFixed(1) : '0.0';
+    const avgGpa = gpaCount ? (gpaSum/gpaCount).toFixed(2) : '0.00';
+    el.innerHTML = `
+      <div class="stat-card">
+        <div class="stat-label">মোট শিক্ষার্থী</div>
+        <div class="stat-value">${total}</div>
+      </div>
+      <div class="stat-card accent-gold">
+        <div class="stat-label">পাসের হার</div>
+        <div class="stat-value">${passRate}%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">গড় জিপিএ (পাসকৃত)</div>
+        <div class="stat-value">${avgGpa}</div>
+      </div>
+      <div class="stat-card accent-maroon">
+        <div class="stat-label">অকৃতকার্য শিক্ষার্থী</div>
+        <div class="stat-value">${total-passCount}</div>
+      </div>
+    `;
+  }
+
+  function renderList(){
+    renderFilters();
+    renderDashboardStats();
+    const list = getFiltered();
+    const {rankMap} = computeAllRankings();
+    const body = document.getElementById('studentTableBody');
+    body.innerHTML = '';
+    list.forEach(s=>{
+      const res = computeResult(s);
+      const rank = rankMap[s.id];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(s.name)}</td>
+        <td>${escapeHtml(s.roll)}</td>
+        <td>${escapeHtml(s.class)}</td>
+        <td>${escapeHtml(s.section||'-')}</td>
+        <td>${escapeHtml(s.department||'-')}</td>
+        <td>${res.totalObtained}/${res.totalFull}</td>
+        <td>${(rank!=null)?rank:'—'}</td>
+        <td><span class="badge ${res.pass?'pass':'fail'}">${res.pass?'পাস':'ফেল'}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="icon-btn edit-btn" title="সম্পাদনা" style="color:var(--primary);">✎</button>
+          <button class="icon-btn del-btn" title="মুছুন">🗑</button>
+        </td>
+      `;
+      tr.querySelector('.edit-btn').addEventListener('click', ()=>editStudent(s.id));
+      tr.querySelector('.del-btn').addEventListener('click', ()=>deleteStudent(s.id));
+      body.appendChild(tr);
+    });
+    document.getElementById('emptyState').style.display = list.length? 'none':'block';
+    document.getElementById('countNote').textContent = list.length ? `মোট ${list.length} জন শিক্ষার্থী পাওয়া গেছে` : '';
+  }
+  ['filterClass','filterSection','filterDepartment','filterSearch'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', renderList);
+    document.getElementById(id).addEventListener('change', renderList);
+  });
+
+  function editStudent(id){
+    const s = state.students.find(x=>x.id===id);
+    if(!s) return;
+    document.querySelector('.tab-btn[data-tab="add"]').click();
+    document.getElementById('f_name').value = s.name;
+    document.getElementById('f_roll').value = s.roll;
+    setSelectOrCustom('f_class', 'f_class_custom', s.class, CLASS_OPTIONS);
+    setSelectOrCustom('f_section', 'f_section_custom', s.section||'', SECTION_OPTIONS);
+    setSelectOrCustom('f_department', 'f_department_custom', s.department||'', Object.keys(DEPARTMENT_SUBJECTS));
+    const fourthSub = s.subjects.find(x=>x.isFourth);
+    document.getElementById('f_fourth_subject').value = fourthSub ? fourthSub.name : '';
+    const body = document.getElementById('subjectsBody');
+    body.innerHTML = '';
+    s.subjects.forEach(sub=>body.appendChild(subjectRowTemplate(sub.name, sub.cqFull, sub.cqObtained, sub.mcqFull, sub.mcqObtained, !!sub.isFourth, !!sub.hasPractical, sub.pracFull||25, sub.pracObtained||'')));
+    editingId = id;
+    document.getElementById('formTitle').textContent = 'শিক্ষার্থীর তথ্য সম্পাদনা';
+    document.getElementById('cancelEditBtn').style.display='inline-flex';
+  }
+
+  async function deleteStudent(id){
+    if(!confirm('আপনি কি নিশ্চিতভাবে এই শিক্ষার্থীর তথ্য মুছে ফেলতে চান?')) return;
+    state.students = state.students.filter(s=>s.id!==id);
+    await persist();
+    renderAll();
+    showToast("🗑 মুছে ফেলা হয়েছে");
+  }
+
+  // ---------- settings ----------
+  function applySettingsToUI(){
+    document.getElementById('brandTitle').textContent = state.settings.name || 'শিক্ষা প্রতিষ্ঠান';
+    document.getElementById('settingsNameQuick').value = state.settings.name || '';
+    document.getElementById('s_name').value = state.settings.name || '';
+    document.getElementById('s_establishedYear').value = state.settings.establishedYear || '';
+    document.getElementById('s_address').value = state.settings.address || '';
+    document.getElementById('s_exam').value = state.settings.exam || '';
+    document.getElementById('s_session').value = state.settings.session || '';
+    document.getElementById('s_primaryColor').value = state.settings.primaryColor || '#0F3D2E';
+    document.getElementById('s_goldColor').value = state.settings.goldColor || '#B8892B';
+
+    const brandEstd = document.getElementById('brandEstd');
+    if(state.settings.establishedYear){
+      brandEstd.textContent = 'প্রতিষ্ঠাকাল: ' + state.settings.establishedYear;
+      brandEstd.style.display = 'block';
+    } else {
+      brandEstd.style.display = 'none';
+    }
+
+    const topbarLogo = document.getElementById('topbarLogo');
+    const logoPreview = document.getElementById('logoPreview');
+    const logoPlaceholder = document.getElementById('logoPlaceholder');
+    if(state.settings.logo){
+      topbarLogo.src = state.settings.logo; topbarLogo.style.display='block';
+      logoPreview.src = state.settings.logo; logoPreview.style.display='block';
+      logoPlaceholder.style.display='none';
+    } else {
+      topbarLogo.style.display='none';
+      logoPreview.style.display='none';
+      logoPlaceholder.style.display='flex';
+    }
+    renderGradeScaleRows();
+  }
+
+  // ---------- logo upload ----------
+  document.getElementById('logoInput').addEventListener('change', async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    if(file.size > 1.5*1024*1024){ showToast("⚠️ ছবিটি খুব বড়, ১.৫MB এর কম আকারের লোগো দিন"); return; }
+    const reader = new FileReader();
+    reader.onload = async ()=>{
+      state.settings.logo = reader.result;
+      await persist();
+      applySettingsToUI();
+      showToast("✅ লোগো যুক্ত করা হয়েছে");
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('removeLogoBtn').addEventListener('click', async ()=>{
+    state.settings.logo = null;
+    document.getElementById('logoInput').value = '';
+    await persist();
+    applySettingsToUI();
+    showToast("লোগো মুছে ফেলা হয়েছে");
+  });
+
+  // ---------- grading scale editor ----------
+  function gradeRowTemplate(min=0, letter='', gpa=0){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="number" class="grade-min" value="${min}" min="0" max="100" step="0.5"></td>
+      <td><input type="text" class="grade-letter" value="${escapeHtml(letter)}" placeholder="যেমন: A+"></td>
+      <td><input type="number" class="grade-gpa" value="${gpa}" min="0" max="5" step="0.25"></td>
+      <td><button type="button" class="icon-btn remove-grade" title="মুছুন">✕</button></td>
+    `;
+    tr.querySelector('.remove-grade').addEventListener('click', ()=>tr.remove());
+    return tr;
+  }
+  function renderGradeScaleRows(){
+    const body = document.getElementById('gradeScaleBody');
+    body.innerHTML = '';
+    const scale = [...state.settings.gradeScale].sort((a,b)=>b.min-a.min);
+    scale.forEach(g=>body.appendChild(gradeRowTemplate(g.min, g.letter, g.gpa)));
+  }
+  document.getElementById('addGradeRowBtn').addEventListener('click', ()=>{
+    document.getElementById('gradeScaleBody').appendChild(gradeRowTemplate());
+  });
+  document.getElementById('resetGradeScaleBtn').addEventListener('click', ()=>{
+    state.settings.gradeScale = JSON.parse(JSON.stringify(DEFAULT_GRADE_SCALE));
+    renderGradeScaleRows();
+    showToast("পূর্বনির্ধারিত গ্রেডিং স্কেল লোড হয়েছে (সংরক্ষণ করতে ক্লিক করুন)");
+  });
+  document.getElementById('saveGradeScaleBtn').addEventListener('click', async ()=>{
+    const rows = Array.from(document.querySelectorAll('#gradeScaleBody tr')).map(tr=>({
+      min: Number(tr.querySelector('.grade-min').value)||0,
+      letter: tr.querySelector('.grade-letter').value.trim(),
+      gpa: Number(tr.querySelector('.grade-gpa').value)||0
+    })).filter(g=>g.letter!=='');
+    if(!rows.length){ showToast("⚠️ অন্তত একটি গ্রেড ধাপ থাকতে হবে"); return; }
+    rows.sort((a,b)=>b.min-a.min);
+    state.settings.gradeScale = rows;
+    await persist();
+    renderGradeScaleRows();
+    renderList();
+    showToast("✅ গ্রেডিং পদ্ধতি সংরক্ষণ করা হয়েছে");
+  });
+  document.getElementById('saveSettingsBtn').addEventListener('click', async ()=>{
+    state.settings = Object.assign({}, state.settings, {
+      name: document.getElementById('s_name').value.trim() || 'শিক্ষা প্রতিষ্ঠান',
+      establishedYear: document.getElementById('s_establishedYear').value.trim(),
+      address: document.getElementById('s_address').value.trim(),
+      exam: document.getElementById('s_exam').value.trim(),
+      session: document.getElementById('s_session').value.trim(),
+      primaryColor: document.getElementById('s_primaryColor').value,
+      goldColor: document.getElementById('s_goldColor').value
+    });
+    await persist();
+    applyTheme();
+    applySettingsToUI();
+    showToast("✅ সেটিংস সংরক্ষণ করা হয়েছে");
+  });
+  document.getElementById('settingsNameQuick').addEventListener('change', async (e)=>{
+    state.settings.name = e.target.value.trim() || 'শিক্ষা প্রতিষ্ঠান';
+    await persist();
+    applySettingsToUI();
+  });
+  document.getElementById('exportBackupBtn').addEventListener('click', exportBackup);
+  document.getElementById('importBackupInput').addEventListener('change', (e)=>{
+    const file = e.target.files[0];
+    if(file) importBackup(file);
+    e.target.value = '';
+  });
+  document.getElementById('resetAllBtn').addEventListener('click', async ()=>{
+    if(!confirm('সতর্কতা: এতে সকল শিক্ষার্থীর তথ্য স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?')) return;
+    state.students = [];
+    await persist();
+    renderAll();
+    showToast("🗑 সকল ডাটা মুছে ফেলা হয়েছে");
+  });
+
+  // ---------- merit position (রank) ----------
+  function isJuniorClass(cls){
+    if(!cls) return false;
+    const c = String(cls).trim();
+    const lower = c.toLowerCase();
+    const patterns = ['ষষ্ঠ','সপ্তম','অষ্টম','৬ষ্ঠ','৭ম','৮ম'];
+    if(patterns.some(p=> c.includes(p))) return true;
+    if(['6','7','8','৬','৭','৮'].includes(c)) return true;
+    if(['six','seven','eight'].includes(lower)) return true;
+    return false;
+  }
+
+  function rankGroup(group){
+    const isJunior = group.length ? isJuniorClass(group[0].class) : false;
+    const withResult = group.map(s=>{
+      const res = computeResult(s);
+      const failedCount = res.rows.filter(r=>!r.isFourth && isFailLetter(r.letter)).length;
+      return {id:s.id, gpa:Number(res.gpa), totalMarks:res.totalObtained, failedCount, pass: failedCount===0};
+    });
+    const passing = withResult.filter(x=>x.pass).sort((a,b)=> b.gpa-a.gpa || b.totalMarks-a.totalMarks);
+    const failing = withResult.filter(x=>!x.pass).sort((a,b)=> a.failedCount-b.failedCount || b.totalMarks-a.totalMarks);
+
+    const rankMap = {};
+    let rankCounter = 1;
+    function assignRanks(list, tiedFn){
+      let i=0;
+      while(i<list.length){
+        let j=i;
+        while(j+1<list.length && tiedFn(list[i], list[j+1])) j++;
+        for(let k=i;k<=j;k++) rankMap[list[k].id] = rankCounter;
+        rankCounter += (j-i+1);
+        i = j+1;
+      }
+    }
+    assignRanks(passing, (a,b)=> a.gpa===b.gpa && a.totalMarks===b.totalMarks);
+    if(isJunior){
+      assignRanks(failing, (a,b)=> a.failedCount===b.failedCount && a.totalMarks===b.totalMarks);
+    }
+    const failedCountMap = {};
+    withResult.forEach(x=> failedCountMap[x.id] = x.failedCount);
+    return {rankMap, failedCountMap};
+  }
+
+  function computeAllRankings(){
+    const groups = {};
+    state.students.forEach(s=>{
+      const key = s.class + '||' + (s.section||'');
+      if(!groups[key]) groups[key] = [];
+      groups[key].push(s);
+    });
+    let rankMap = {}, failedCountMap = {};
+    Object.values(groups).forEach(group=>{
+      const r = rankGroup(group);
+      Object.assign(rankMap, r.rankMap);
+      Object.assign(failedCountMap, r.failedCountMap);
+    });
+    return {rankMap, failedCountMap};
+  }
+
+  // ---------- print ----------
+  function buildResultCard(s, rank, failedCount){
+    const res = computeResult(s);
+    const st = state.settings;
+    const rowsHtml = res.rows.map(r=>{
+      const failed = (!r.isFourth && r.splitOk===false);
+      const mc = failed ? ' class="fail-mark"' : '';
+      return `
+      <tr>
+        <td class="subname">${escapeHtml(r.name)}${r.isFourth?'<span class="fourth-tag">৪র্থ বিষয়</span>':''}${r.isMerged?'<span class="fourth-tag" style="color:var(--primary);border-color:var(--primary);">১ম+২য় পত্র</span>':''}${failed?'<span class="fourth-tag">অকৃতকার্য</span>':''}</td>
+        <td>${r.cqFull}</td>
+        <td${mc}>${r.cqObtained}</td>
+        <td>${r.mcqFull}</td>
+        <td${mc}>${r.mcqObtained}</td>
+        <td>${r.hasPractical ? r.pracFull : '-'}</td>
+        <td${mc}>${r.hasPractical ? r.pracObtained : '-'}</td>
+        <td${mc}>${r.obt}</td>
+        <td${mc}>${r.letter}</td>
+        <td${mc}>${r.gpa.toFixed(2)}</td>
+      </tr>
+    `;}).join('');
+    const hasFourth = res.rows.some(r=>r.isFourth);
+    const hasSplitFail = res.rows.some(r=>!r.isFourth && r.splitOk===false);
+    const hasAnyPractical = res.rows.some(r=>r.hasPractical);
+    return `
+      <div class="result-card">
+        ${st.logo ? `<div class="watermark"><img src="${st.logo}" alt=""></div>` : `<div class="watermark"><div class="watermark-fallback">${escapeHtml((st.name||'').trim().charAt(0) || '')}</div></div>`}
+        ${st.logo ? `<img src="${st.logo}" class="card-logo" alt="লোগো">` : ''}
+        <div class="seal"><span>অফিসিয়াল<br>সীল</span></div>
+        <div class="card-header">
+          <h2>${escapeHtml(st.name)}</h2>
+          ${st.establishedYear ? `<div class="estd">প্রতিষ্ঠাকাল: ${escapeHtml(st.establishedYear)}</div>` : ''}
+          <div class="addr">${escapeHtml(st.address||'')}</div>
+          <div class="exam">${escapeHtml(st.exam||'')} ${st.session? '- '+escapeHtml(st.session):''}</div>
+          <div class="title-strip">একাডেমিক ফলাফল বিবরণী</div>
+        </div>
+        <div class="info-grid">
+          <div><span class="k">নাম:</span><span class="v">${escapeHtml(s.name)}</span></div>
+          <div><span class="k">রোল:</span><span class="v">${escapeHtml(s.roll)}</span></div>
+          <div><span class="k">শ্রেণি:</span><span class="v">${escapeHtml(s.class)}</span></div>
+          <div><span class="k">শাখা:</span><span class="v">${escapeHtml(s.section||'-')}</span></div>
+          <div><span class="k">বিভাগ:</span><span class="v">${escapeHtml(s.department||'-')}</span></div>
+        </div>
+        <table class="marks-table">
+          <thead><tr><th>বিষয়</th><th>সৃ<br>পূর্ণ</th><th>সৃ<br>প্রাপ্ত</th><th>বহু<br>পূর্ণ</th><th>বহু<br>প্রাপ্ত</th><th>ব্যব<br>পূর্ণ</th><th>ব্যব<br>প্রাপ্ত</th><th>মোট</th><th>গ্রেড</th><th>জিপিএ</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        ${hasSplitFail ? (isJuniorClass(s.class) ? `<div style="font-size:10.5px;color:var(--maroon);margin:-4px 0 6px;">* মোট নম্বর ন্যূনতম পাস মার্কের নিচে হওয়ায় সংশ্লিষ্ট বিষয়টি অকৃতকার্য গণ্য হয়েছে।</div>` : `<div style="font-size:10.5px;color:var(--maroon);margin:-4px 0 6px;">* সৃজনশীল, বহুনির্বাচনী বা ব্যবহারিকের কোনো একটিতে ন্যূনতম নম্বর না পাওয়ায় সংশ্লিষ্ট বিষয়টি অকৃতকার্য গণ্য হয়েছে।</div>`) : ''}
+        ${hasFourth ? `<div style="font-size:10.5px;color:#666;margin:-4px 0 10px;">* ৪র্থ বিষয়ে নির্ধারিত সীমার (৪০ নম্বর / জিপিএ ২.০০) অতিরিক্ত অংশই কেবল মোট ফলাফলে যুক্ত হয়েছে।</div>` : ''}
+        <div class="summary-strip">
+          <div class="item"><span class="lbl">মোট নম্বর</span><span class="val">${res.totalObtained}</span></div>
+          <div class="item"><span class="lbl">জিপিএ</span><span class="val ${res.pass?'':'fail'}">${res.gpa}</span></div>
+          <div class="item"><span class="lbl">অকৃতকার্য বিষয়</span><span class="val ${failedCount>0?'fail':''}">${failedCount}</span></div>
+          <div class="item"><span class="lbl">মেধাস্থান</span><span class="val">${(rank!=null && rank!==undefined) ? rank : '—'}</span></div>
+          <div class="item"><span class="lbl">ফলাফল</span><span class="val ${res.pass?'':'fail'}">${res.pass?'কৃতকার্য':'অকৃতকার্য'}</span></div>
+        </div>
+        <div class="sign-row">
+          <div class="sign-block"><div class="sign-line"></div>শ্রেণি শিক্ষক</div>
+          <div class="sign-block"><div class="sign-line"></div>পরীক্ষা নিয়ন্ত্রক</div>
+          <div class="sign-block"><div class="sign-line"></div>প্রধান শিক্ষক / অধ্যক্ষ</div>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById('printAllBtn').addEventListener('click', ()=>{
+    const list = getFiltered();
+    if(!list.length){ showToast("⚠️ প্রিন্ট করার জন্য কোনো শিক্ষার্থী পাওয়া যায়নি"); return; }
+    const {rankMap, failedCountMap} = computeAllRankings();
+    const printArea = document.getElementById('printArea');
+    printArea.innerHTML = list.map(s=>buildResultCard(s, rankMap[s.id], failedCountMap[s.id]||0)).join('');
+    setTimeout(()=>window.print(), 100);
+  });
+
+  function buildClassListPrintable(students, rankMap, orderLabel){
+    const st = state.settings;
+    const rowsHtml = students.map((s,idx)=>{
+      const res = computeResult(s);
+      const rank = rankMap[s.id];
+      return `
+        <tr>
+          <td>${idx+1}</td>
+          <td>${escapeHtml(s.roll)}</td>
+          <td class="lname">${escapeHtml(s.name)}</td>
+          <td>${escapeHtml(s.class)}</td>
+          <td>${escapeHtml(s.section||'-')}</td>
+          <td>${res.totalObtained}</td>
+          <td>${res.gpa}</td>
+          <td>${(rank!=null)?rank:'—'}</td>
+          <td>${res.pass?'কৃতকার্য':'অকৃতকার্য'}</td>
+        </tr>`;
+    }).join('');
+    const clsLabel = students.length ? escapeHtml(students[0].class) : '';
+    const secLabel = (students.length && students[0].section) ? ' - ' + escapeHtml(students[0].section) : '';
+    return `
+      <div class="list-print-page">
+        <div class="list-header">
+          ${st.logo ? `<img src="${st.logo}" class="list-logo" alt="লোগো">` : ''}
+          <div>
+            <h2>${escapeHtml(st.name)}</h2>
+            ${st.establishedYear ? `<div class="estd">প্রতিষ্ঠাকাল: ${escapeHtml(st.establishedYear)}</div>` : ''}
+            <div class="addr">${escapeHtml(st.address||'')}</div>
+            <div class="exam">${escapeHtml(st.exam||'')} ${st.session? '- '+escapeHtml(st.session):''}</div>
+          </div>
+        </div>
+        <div class="list-title">শিক্ষার্থী তালিকা — শ্রেণি: ${clsLabel}${secLabel}${orderLabel ? ' ('+escapeHtml(orderLabel)+')' : ''}</div>
+        <table class="list-print-table">
+          <thead>
+            <tr><th>ক্র.</th><th>রোল</th><th>নাম</th><th>শ্রেণি</th><th>শাখা</th><th>মোট নম্বর</th><th>জিপিএ</th><th>মেধাস্থান</th><th>ফলাফল</th></tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  document.getElementById('printClassListBtn').addEventListener('click', ()=>{
+    const list = getFiltered();
+    if(!list.length){ showToast("⚠️ তালিকা প্রিন্ট করার জন্য কোনো শিক্ষার্থী পাওয়া যায়নি"); return; }
+    const {rankMap} = computeAllRankings();
+    const sorted = [...list].sort((a,b)=>{
+      const ar = parseFloat(a.roll), br = parseFloat(b.roll);
+      if(!isNaN(ar) && !isNaN(br) && ar!==br) return ar-br;
+      return String(a.roll).localeCompare(String(b.roll));
+    });
+    const printArea = document.getElementById('printArea');
+    printArea.innerHTML = buildClassListPrintable(sorted, rankMap, 'রোল নম্বরের ক্রমে');
+    setTimeout(()=>window.print(), 100);
+  });
+
+  document.getElementById('printMeritListBtn').addEventListener('click', ()=>{
+    const list = getFiltered();
+    if(!list.length){ showToast("⚠️ মেধা তালিকা প্রিন্ট করার জন্য কোনো শিক্ষার্থী পাওয়া যায়নি"); return; }
+    const {rankMap} = computeAllRankings();
+    const sorted = [...list].sort((a,b)=>{
+      const ra = rankMap[a.id], rb = rankMap[b.id];
+      const hasRa = (ra!=null), hasRb = (rb!=null);
+      if(hasRa && hasRb) return ra-rb;
+      if(hasRa && !hasRb) return -1;
+      if(!hasRa && hasRb) return 1;
+      // উভয়েই র‍্যাংকহীন (নন-জুনিয়র শ্রেণির অকৃতকার্য) — মোট নম্বরের ভিত্তিতে সাজানো হবে
+      const resA = computeResult(a), resB = computeResult(b);
+      return resB.totalObtained - resA.totalObtained;
+    });
+    const printArea = document.getElementById('printArea');
+    printArea.innerHTML = buildClassListPrintable(sorted, rankMap, 'মেধাক্রম অনুসারে');
+    setTimeout(()=>window.print(), 100);
+  });
+
+  // ---------- landscape printing for wide tabulation sheet ----------
+  function setPrintOrientation(landscape){
+    let styleEl = document.getElementById('dynamicPageStyle');
+    if(!styleEl){
+      styleEl = document.createElement('style');
+      styleEl.id = 'dynamicPageStyle';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = landscape ? '@page{ size: A4 landscape; margin: 8mm; }' : '@page{ size: A4; margin: 10mm; }';
+  }
+  window.addEventListener('afterprint', ()=> setPrintOrientation(false));
+
+  function buildTabulationSheet(students){
+    const st = state.settings;
+    const studentResults = students.map(s=>({student:s, res:computeResult(s)}));
+
+    function findRawSubject(student, name){
+      return (student.subjects||[]).find(sub=> sub.name===name && !sub.isFourth);
+    }
+
+    // কলাম নির্ধারণ:
+    // ১) বাংলা/ইংরেজি (নবম-দশম শ্রেণিতে ১ম+২য় পত্র মিলে একটি বিষয় হিসেবে গণনা হয়) — এখানে
+    //    ১ম ও ২য় পত্রের সৃজনশীল/বহুনির্বাচনী নম্বর আলাদাভাবে দেখানো হবে, তবে মোট/গ্রেড/পয়েন্ট
+    //    আগের নিয়ম অনুযায়ী মিলিত হিসাব থেকেই আসবে (ফলাফলে কোনো পরিবর্তন হবে না)
+    // ২) বিভাগভিত্তিক বিকল্প বিষয়গুলো (TABULATION_SUBJECT_GROUPS) একটি মিলিত কলামে বসবে
+    // ৩) বাকি সব বিষয় নিজস্ব কলামে থাকবে
+    const columns = []; // {kind:'paperSplit'|'group'|'subject', ...}
+    const seenIndividual = new Set();
+    const seenGroupLabels = new Set();
+    const usedGroups = [];
+    const seenPaperSplit = new Set();
+    studentResults.forEach(({res})=>{
+      res.rows.forEach(r=>{
+        const pair = PAPER_MERGE_PAIRS.find(p=> p.name===r.name && r.isMerged);
+        if(pair){
+          if(!seenPaperSplit.has(pair.name)){
+            seenPaperSplit.add(pair.name);
+            columns.push({kind:'paperSplit', mergedName:pair.name, pairA:pair.a, pairB:pair.b});
+          }
+          return;
+        }
+        const grp = findTabulationGroup(r.name);
+        if(grp){
+          if(!seenGroupLabels.has(grp.label)){
+            seenGroupLabels.add(grp.label);
+            columns.push({kind:'group', label: grp.label, members: grp.members});
+            usedGroups.push(grp);
+          }
+        } else if(!seenIndividual.has(r.name)){
+          seenIndividual.add(r.name);
+          columns.push({kind:'subject', label: r.name, members: [r.name]});
+        }
+      });
+    });
+
+    function findRowForColumn(res, col){
+      for(const m of col.members){
+        const r = res.rows.find(rr=>rr.name===m);
+        if(r) return r;
+      }
+      return null;
+    }
+
+    // যে কলামে কোনো শিক্ষার্থীরই ব্যবহারিক নম্বর নেই, সেই কলামের ব্যবহারিক ঘর বাদ যাবে
+    const colHasPractical = columns.map(col=>
+      col.kind==='paperSplit' ? false : studentResults.some(({res})=>{
+        const r = findRowForColumn(res, col);
+        return r && r.hasPractical;
+      })
+    );
+
+    const subjectHeaderCells = columns.map((col,i)=>{
+      if(col.kind==='paperSplit'){
+        return `<th colspan="2">${escapeHtml(col.pairA)}</th><th colspan="2">${escapeHtml(col.pairB)}</th><th colspan="3">${escapeHtml(col.mergedName)} (ফলাফল)</th>`;
+      }
+      return `<th colspan="${colHasPractical[i]?6:5}">${escapeHtml(col.label)}</th>`;
+    }).join('');
+    const subHeaderCells = columns.map((col,i)=>{
+      if(col.kind==='paperSplit'){
+        return `<th>সৃ</th><th>বহু</th><th>সৃ</th><th>বহু</th><th>মোট</th><th>গ্রেড</th><th>পয়েন্ট</th>`;
+      }
+      return colHasPractical[i]
+        ? `<th>সৃ</th><th>বহু</th><th>ব্যব</th><th>মোট</th><th>গ্রেড</th><th>পয়েন্ট</th>`
+        : `<th>সৃ</th><th>বহু</th><th>মোট</th><th>গ্রেড</th><th>পয়েন্ট</th>`;
+    }).join('');
+
+    const bodyRows = studentResults.map(({student:s, res}, idx)=>{
+      const subjCells = columns.map((col,i)=>{
+        if(col.kind==='paperSplit'){
+          const mergedRow = res.rows.find(rr=> rr.name===col.mergedName);
+          const failed = mergedRow ? (!mergedRow.isFourth && mergedRow.splitOk===false) : false;
+          const mc = failed ? ' class="fail-mark"' : '';
+          function paperCells(name){
+            const raw = findRawSubject(s, name);
+            if(!raw) return `<td${mc}>-</td><td${mc}>-</td>`;
+            const cq = (Number(raw.cqFull)||0)>0 ? raw.cqObtained : '-';
+            const mcq = (Number(raw.mcqFull)||0)>0 ? raw.mcqObtained : '-';
+            return `<td${mc}>${cq}</td><td${mc}>${mcq}</td>`;
+          }
+          const totalCell = mergedRow
+            ? `<td${mc}>${mergedRow.obt}</td><td${mc}>${mergedRow.letter}</td><td${mc}>${mergedRow.gpa.toFixed(2)}</td>`
+            : `<td>-</td><td>-</td><td>-</td>`;
+          return paperCells(col.pairA) + paperCells(col.pairB) + totalCell;
+        }
+        const r = findRowForColumn(res, col);
+        const showPrac = colHasPractical[i];
+        if(!r) return showPrac ? `<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>` : `<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>`;
+        const failed = (!r.isFourth && r.splitOk===false);
+        const mc = failed ? ' class="fail-mark"' : '';
+        const cq = (r.cqFull>0) ? r.cqObtained : '-';
+        const mcq = (r.mcqFull>0) ? r.mcqObtained : '-';
+        const gpaTxt = r.gpa.toFixed(2);
+        if(showPrac){
+          const prac = r.hasPractical ? r.pracObtained : '-';
+          return `<td${mc}>${cq}</td><td${mc}>${mcq}</td><td${mc}>${prac}</td><td${mc}>${r.obt}</td><td${mc}>${r.letter}</td><td${mc}>${gpaTxt}</td>`;
+        }
+        return `<td${mc}>${cq}</td><td${mc}>${mcq}</td><td${mc}>${r.obt}</td><td${mc}>${r.letter}</td><td${mc}>${gpaTxt}</td>`;
+      }).join('');
+      return `<tr>
+        <td>${idx+1}</td>
+        <td>${escapeHtml(s.roll)}</td>
+        <td class="lname">${escapeHtml(s.name)}</td>
+        <td>${escapeHtml(s.department||'-')}</td>
+        ${subjCells}
+        <td>${res.totalObtained}</td>
+        <td>${res.gpa}</td>
+        <td>${res.pass?'কৃত.':'অকৃত.'}</td>
+      </tr>`;
+    }).join('');
+
+    const clsLabel = students.length ? escapeHtml(students[0].class) : '';
+    const secLabel = (students.length && students[0].section) ? ' - ' + escapeHtml(students[0].section) : '';
+
+    const legendHtml = usedGroups.length ? `
+      <div class="tabulation-legend">
+        <b>বিভাগভিত্তিক মিলিত কলামের বিবরণ:</b> ${usedGroups.map(g=>`${escapeHtml(g.label)} = ${g.members.map(escapeHtml).join(' / ')}`).join(' &nbsp;|&nbsp; ')}
+      </div>` : '';
+
+    return `
+      <div class="tab-fit-outer" id="tabFitOuter">
+        <div class="tab-fit-inner" id="tabFitInner">
+          <div class="list-print-page tabulation-page">
+            <div class="list-header">
+              ${st.logo ? `<img src="${st.logo}" class="list-logo" alt="লোগো">` : ''}
+              <div class="th-info">
+                <h2>${escapeHtml(st.name)}</h2>
+                ${st.establishedYear ? `<div class="estd">প্রতিষ্ঠাকাল: ${escapeHtml(st.establishedYear)}</div>` : ''}
+                <div class="addr">${escapeHtml(st.address||'')}</div>
+                <div class="exam">${escapeHtml(st.exam||'')} ${st.session? '- '+escapeHtml(st.session):''}</div>
+              </div>
+            </div>
+            <div class="list-title">নম্বর তালিকা (টেবুলেশন শীট) — শ্রেণি: ${clsLabel}${secLabel}</div>
+            <table class="tabulation-table">
+              <thead>
+                <tr>
+                  <th rowspan="2">ক্র.</th><th rowspan="2">রোল</th><th rowspan="2">নাম</th><th rowspan="2">বিভাগ</th>
+                  ${subjectHeaderCells}
+                  <th rowspan="2">সর্বমোট</th><th rowspan="2">জিপিএ</th><th rowspan="2">ফলাফল</th>
+                </tr>
+                <tr>${subHeaderCells}</tr>
+              </thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+            ${legendHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById('printTabulationBtn').addEventListener('click', ()=>{
+    const list = getFiltered();
+    if(!list.length){ showToast("⚠️ নম্বর তালিকা প্রিন্ট করার জন্য কোনো শিক্ষার্থী পাওয়া যায়নি"); return; }
+    const sorted = [...list].sort((a,b)=>{
+      const ar = parseFloat(a.roll), br = parseFloat(b.roll);
+      if(!isNaN(ar) && !isNaN(br) && ar!==br) return ar-br;
+      return String(a.roll).localeCompare(String(b.roll));
+    });
+    setPrintOrientation(true);
+    const printArea = document.getElementById('printArea');
+    printArea.innerHTML = buildTabulationSheet(sorted);
+    requestAnimationFrame(()=>{
+      const outer = document.getElementById('tabFitOuter');
+      const inner = document.getElementById('tabFitInner');
+      if(outer && inner){
+        inner.style.transform = 'none';
+        const outerRect = outer.getBoundingClientRect();
+        const innerRect = inner.getBoundingClientRect();
+        if(innerRect.width>0 && innerRect.height>0){
+          const scale = Math.min(outerRect.width/innerRect.width, outerRect.height/innerRect.height);
+          inner.style.transform = `scale(${scale})`;
+        }
+      }
+      setTimeout(()=>window.print(), 120);
+    });
+  });
+
+  // ---------- init ----------
+  function renderAll(){
+    renderFilters();
+    renderList();
+  }
+  resetForm();
+  loadData();
+})();
+</script>
+</body>
+</html>
